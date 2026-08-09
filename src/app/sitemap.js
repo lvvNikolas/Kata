@@ -1,3 +1,5 @@
+import { SITE_URL } from './siteConfig';
+
 // ============================================================
 // sitemap.js — Автоматическая генерация sitemap.xml
 // ============================================================
@@ -15,30 +17,38 @@
 // Проверить результат: https://kata-es4q.vercel.app/sitemap.xml
 // ============================================================
 
-const BASE_URL = 'https://kata-es4q.vercel.app';
+const LAST_MODIFIED = new Date('2026-07-22');
+
+export const dynamic = 'force-static';
 
 export default function sitemap() {
   return [
     {
       // Главная страница — самый высокий приоритет (1.0)
-      url: BASE_URL,
-      lastModified: new Date(),       // Дата последнего изменения
+      url: SITE_URL,
+      lastModified: LAST_MODIFIED,    // Дата последнего изменения
       changeFrequency: 'monthly',     // Как часто меняется (monthly = раз в месяц)
       priority: 1,                    // Приоритет от 0 до 1 (1 = самый важный)
     },
     {
       // Страница политики конфиденциальности
       // Обязательна для Google Play и Apple App Store
-      url: `${BASE_URL}/privacy-policy`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/privacy-policy`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'yearly',      // Меняется редко
       priority: 0.5,
     },
     {
       // Страница условий использования
       // Обязательна для Google Play и Apple App Store
-      url: `${BASE_URL}/terms-of-use`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/terms-of-use`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: 'yearly',
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/engineering-iq-privacy`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'yearly',
       priority: 0.5,
     },

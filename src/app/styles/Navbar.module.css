@@ -41,6 +41,42 @@
   padding: 0;
 }
 
+.commandBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d0d9e8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.commandBtn:hover {
+  border-color: rgba(99, 102, 241, 0.28);
+  background: rgba(99, 102, 241, 0.1);
+  transform: translateY(-1px);
+}
+
+.commandKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8d9db5;
+  font-size: 11px;
+}
+
 .navLink {
   background: none;
   border: none;
@@ -161,6 +197,9 @@
   background: rgba(0, 0, 0, 0.5);
   z-index: 998;
   backdrop-filter: blur(4px);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 @media (max-width: 768px) {
@@ -173,6 +212,10 @@
   }
 
   .navLinks {
+    display: none;
+  }
+
+  .commandBtn {
     display: none;
   }
 

@@ -22,17 +22,28 @@
 // ============================================================
 
 const APPLE_MERCHANT_DOMAIN_ASSOCIATION =
-  // TODO: Вставь содержимое файла apple-developer-merchantid-domain-association
-  // который скачаешь из Apple Developer Console после верификации домена
-  'PASTE_APPLE_MERCHANT_DOMAIN_ASSOCIATION_CONTENT_HERE';
+  process.env.APPLE_MERCHANT_DOMAIN_ASSOCIATION?.trim() || '';
+
+export const dynamic = 'force-static';
 
 // GET handler — Apple обращается по GET запросу к этому URL
 export function GET() {
+  if (!APPLE_MERCHANT_DOMAIN_ASSOCIATION) {
+    return new Response('Apple merchant domain association is not configured.', {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
   return new Response(APPLE_MERCHANT_DOMAIN_ASSOCIATION, {
     status: 200,
     headers: {
       // Apple ожидает plain text ответ
       'Content-Type': 'text/plain',
+      'Cache-Control': 'public, max-age=3600',
     },
   });
 }

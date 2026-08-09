@@ -1,28 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FaEnvelope, FaPhone, FaTelegramPlane } from 'react-icons/fa';
 import Reveal from './Reveal';
 import { fireConfetti } from '../utils/confetti';
 import styles from '../styles/Contact.module.css';
-
-// To enable real email delivery:
-// 1. Sign up at https://formspree.io
-// 2. Create a form and copy your form ID
-// 3. Replace 'YOUR_FORM_ID' below with your actual ID
-const FORMSPREE_ID = 'YOUR_FORM_ID';
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE_DISPLAY,
+  FORMSPREE_ID,
+} from '../siteConfig';
 
 const contacts = [
   {
     Icon: FaEnvelope,
     label: 'Email',
-    value: 'lvvkatatech@gmail.com',
-    href: 'mailto:lvvkatatech@gmail.com',
+    value: CONTACT_EMAIL,
+    href: `mailto:${CONTACT_EMAIL}`,
   },
   {
     Icon: FaPhone,
     label: 'Phone',
-    value: '+1 562 330 9823',
+    value: CONTACT_PHONE_DISPLAY,
     href: 'tel:+15623309823',
   },
   {
@@ -33,24 +32,96 @@ const contacts = [
   },
 ];
 
+const projectTypes = [
+  { label: 'MVP', budget: 18000, weeks: 8 },
+  { label: 'Growth app', budget: 42000, weeks: 14 },
+  { label: 'Enterprise', budget: 85000, weeks: 24 },
+];
+
+const platformOptions = [
+  { label: 'iOS', multiplier: 1 },
+  { label: 'Android', multiplier: 1 },
+  { label: 'Both', multiplier: 1.45 },
+];
+
+const deliveryOptions = [
+  { label: 'Lean', budgetMultiplier: 0.88, weeksOffset: -2 },
+  { label: 'Balanced', budgetMultiplier: 1, weeksOffset: 0 },
+  { label: 'Premium', budgetMultiplier: 1.28, weeksOffset: 3 },
+];
+
+function buildEstimateBrief(estimate, estimateSummary) {
+  return [
+    `Project type: ${estimate.type}`,
+    `Platforms: ${estimate.platform}`,
+    `Delivery style: ${estimate.delivery}`,
+    `Estimated range: ${estimateSummary.budget}, ${estimateSummary.timeline}`,
+  ].join('\n');
+}
+
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle | loading | sent | error
+  const [status, setStatus] = useState('idle'); // idle | loading | sent | draft | error
+  const [copyState, setCopyState] = useState('idle'); // idle | copied | error
+  const [estimate, setEstimate] = useState({
+    type: projectTypes[1].label,
+    platform: platformOptions[2].label,
+    delivery: deliveryOptions[1].label,
+  });
+  const isFormEndpointConfigured = Boolean(FORMSPREE_ID);
+
+  const estimateSummary = useMemo(() => {
+    const selectedType = projectTypes.find((item) => item.label === estimate.type);
+    const selectedPlatform = platformOptions.find((item) => item.label === estimate.platform);
+    const selectedDelivery = deliveryOptions.find((item) => item.label === estimate.delivery);
+
+    const budget = Math.round(
+      (selectedType.budget * selectedPlatform.multiplier * selectedDelivery.budgetMultiplier) /
+        1000
+    );
+    const weeks = Math.max(4, selectedType.weeks + selectedDelivery.weeksOffset);
+
+    return {
+      budget: `$${budget}k+`,
+      timeline: `${weeks}-${weeks + 4} weeks`,
+    };
+  }, [estimate]);
 
   const onChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
+  const updateEstimate = (key, value) => {
+    setEstimate((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const addEstimateToMessage = () => {
+    const brief = buildEstimateBrief(estimate, estimateSummary);
+    setForm((prev) => ({
+      ...prev,
+      message: prev.message ? `${prev.message}\n\n${brief}` : brief,
+    }));
+  };
+
+  const copyEstimateBrief = async () => {
+    try {
+      await navigator.clipboard.writeText(buildEstimateBrief(estimate, estimateSummary));
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 1800);
+    } catch {
+      setCopyState('error');
+      window.setTimeout(() => setCopyState('idle'), 1800);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // If Formspree is not configured, fall back to mailto
-    if (FORMSPREE_ID === 'YOUR_FORM_ID') {
+    if (!isFormEndpointConfigured) {
       const body = `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`;
-      const mailtoUrl = `mailto:lvvkatatech@gmail.com?subject=Inquiry from ${encodeURIComponent(form.name)}&body=${encodeURIComponent(body)}`;
-      window.open(mailtoUrl);
-      setStatus('sent');
-      setForm({ name: '', email: '', message: '' });
-      fireConfetti();
+      const subject = encodeURIComponent(`Inquiry from ${form.name}`);
+      const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+      setStatus('draft');
       return;
     }
 
@@ -119,26 +190,131 @@ export default function Contact() {
                 </a>
               ))}
             </div>
+
+            <div className={styles.estimator}>
+              <div className={styles.estimatorHeader}>
+                <p className={styles.estimatorKicker}>Project Estimator</p>
+                <h3 className={styles.estimatorTitle}>Scope the first sprint</h3>
+              </div>
+
+              <div className={styles.optionGroup}>
+                <p className={styles.optionLabel}>Product</p>
+                <div className={styles.optionGrid}>
+                  {projectTypes.map((option) => (
+                    <button
+                      key={option.label}
+                      type="button"
+                      className={`${styles.optionBtn} ${
+                        estimate.type === option.label ? styles.optionActive : ''
+                      }`}
+                      onClick={() => updateEstimate('type', option.label)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.optionGroup}>
+                <p className={styles.optionLabel}>Platforms</p>
+                <div className={styles.optionGrid}>
+                  {platformOptions.map((option) => (
+                    <button
+                      key={option.label}
+                      type="button"
+                      className={`${styles.optionBtn} ${
+                        estimate.platform === option.label ? styles.optionActive : ''
+                      }`}
+                      onClick={() => updateEstimate('platform', option.label)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.optionGroup}>
+                <p className={styles.optionLabel}>Delivery</p>
+                <div className={styles.optionGrid}>
+                  {deliveryOptions.map((option) => (
+                    <button
+                      key={option.label}
+                      type="button"
+                      className={`${styles.optionBtn} ${
+                        estimate.delivery === option.label ? styles.optionActive : ''
+                      }`}
+                      onClick={() => updateEstimate('delivery', option.label)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.estimateResult}>
+                <div>
+                  <span className={styles.resultLabel}>Budget</span>
+                  <strong>{estimateSummary.budget}</strong>
+                </div>
+                <div>
+                  <span className={styles.resultLabel}>Timeline</span>
+                  <strong>{estimateSummary.timeline}</strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={styles.briefBtn}
+                onClick={addEstimateToMessage}
+              >
+                Add to message
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.briefBtn} ${styles.secondaryBriefBtn}`}
+                onClick={copyEstimateBrief}
+              >
+                {copyState === 'copied'
+                  ? 'Brief copied'
+                  : copyState === 'error'
+                    ? 'Copy failed'
+                    : 'Copy brief'}
+              </button>
+            </div>
           </Reveal>
 
           {/* Right — form */}
           <Reveal delay={0.2}>
-            {status === 'sent' ? (
+            {status === 'sent' || status === 'draft' ? (
               <div className={styles.successBox}>
-                <div className={styles.successIcon}>✓</div>
-                <h3 className={styles.successTitle}>Message sent!</h3>
+                <div className={styles.successIcon}>
+                  {status === 'sent' ? '✓' : '↗'}
+                </div>
+                <h3 className={styles.successTitle}>
+                  {status === 'sent' ? 'Message sent!' : 'Email draft opened'}
+                </h3>
                 <p className={styles.successText}>
-                  Thanks for reaching out. We&apos;ll get back to you shortly.
+                  {status === 'sent'
+                    ? "Thanks for reaching out. We'll get back to you shortly."
+                    : 'Your default mail app should now have a prefilled draft. Review it there and send when ready.'}
                 </p>
                 <button
+                  type="button"
                   className={styles.resetBtn}
                   onClick={() => setStatus('idle')}
                 >
-                  Send another
+                  {status === 'sent' ? 'Send another' : 'Back to form'}
                 </button>
               </div>
             ) : (
               <form className={styles.form} onSubmit={handleSubmit}>
+                {!isFormEndpointConfigured && (
+                  <p className={styles.infoMsg} aria-live="polite">
+                    This form opens your default email app with the project brief prefilled.
+                  </p>
+                )}
+
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel} htmlFor="name">
                     Your Name
@@ -191,8 +367,8 @@ export default function Contact() {
                 </div>
 
                 {status === 'error' && (
-                  <p className={styles.errorMsg}>
-                    Something went wrong. Please email us directly at lvvkatatech@gmail.com
+                  <p className={styles.errorMsg} aria-live="polite">
+                    Something went wrong. Please email us directly at {CONTACT_EMAIL}
                   </p>
                 )}
 
@@ -208,7 +384,7 @@ export default function Contact() {
                     </>
                   ) : (
                     <>
-                      Send Message
+                      {isFormEndpointConfigured ? 'Send Message' : 'Open Email Draft'}
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"

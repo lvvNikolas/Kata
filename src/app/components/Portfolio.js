@@ -93,6 +93,7 @@ export default function Portfolio() {
 
   return (
     <section id="portfolio" className={styles.section}>
+      <div className={styles.atmosphere} aria-hidden="true" />
       <div className={styles.container}>
         <Reveal>
           <div className={styles.header}>
@@ -133,6 +134,7 @@ export default function Portfolio() {
                 className={`${styles.card} ${project.pageLink ? styles.cardClickable : ''}`}
                 onClick={() => project.pageLink && router.push(project.pageLink)}
               >
+                <div className={styles.cardAura} aria-hidden="true" />
                 <div className={styles.cardTop} style={{ background: project.gradient }}>
                   <span className={styles.cardIcon}>{project.icon}</span>
                   <span className={styles.categoryBadge}>{project.category}</span>

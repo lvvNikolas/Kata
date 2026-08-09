@@ -60,6 +60,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  margin-bottom: 18px;
 }
 
 .card {
@@ -140,6 +141,143 @@
   transition: all 0.25s ease;
 }
 
+.estimator {
+  background:
+    linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.05)),
+    rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.estimatorHeader {
+  margin-bottom: 22px;
+}
+
+.estimatorKicker {
+  color: #22d3ee;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.estimatorTitle {
+  color: #f8fafc;
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.optionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.optionLabel,
+.resultLabel {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.optionLabel {
+  margin: 0;
+}
+
+.optionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.optionBtn {
+  min-height: 38px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: #94a3b8;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 10px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.optionBtn:hover {
+  border-color: rgba(99, 102, 241, 0.35);
+  color: #e2e8f0;
+}
+
+.optionActive {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: rgba(99, 102, 241, 0.5);
+  color: #c4b5fd;
+}
+
+.estimateResult {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 22px 0 16px;
+}
+
+.estimateResult > div {
+  background: rgba(3, 7, 18, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.resultLabel {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.estimateResult strong {
+  color: #f8fafc;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.briefBtn {
+  width: 100%;
+  min-height: 42px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 12px;
+  color: #67e8f9;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.briefBtn:hover {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.42);
+  transform: translateY(-1px);
+}
+
+.secondaryBriefBtn {
+  margin-top: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #d0d9e8;
+}
+
+.secondaryBriefBtn:hover {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.28);
+}
+
 /* ─── Form ─── */
 .form {
   background: rgba(255, 255, 255, 0.02);
@@ -149,6 +287,27 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.form::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.55), transparent);
+}
+
+.infoMsg {
+  font-size: 13px;
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .formGroup {
@@ -332,5 +491,17 @@
 
   .cardValue {
     font-size: 14px;
+  }
+
+  .estimator {
+    padding: 20px;
+  }
+
+  .optionGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .estimateResult {
+    grid-template-columns: 1fr;
   }
 }

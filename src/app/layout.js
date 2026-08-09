@@ -18,6 +18,17 @@ import Loader from './components/Loader';
 import CursorGlow from './components/CursorGlow';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
+import CommandPalette from './components/CommandPalette';
+import {
+  COMPANY_DESCRIPTION,
+  COMPANY_NAME,
+  CONTACT_EMAIL,
+  CONTACT_PHONE_E164,
+  GOOGLE_SITE_VERIFICATION,
+  OG_IMAGE_URL,
+  SITE_URL,
+  SOCIAL_LINKS,
+} from './siteConfig';
 
 // ------------------------------------------------------------
 // JSON-LD Structured Data (Schema.org)
@@ -29,10 +40,10 @@ import BackToTop from './components/BackToTop';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Kata',
-  url: 'https://kata-es4q.vercel.app',
-  logo: 'https://kata-es4q.vercel.app/images/Nikolas.PNG',
-  description: 'Expert Mobile Application Development Studio. We build next-generation iOS and Android apps.',
+  name: COMPANY_NAME,
+  url: SITE_URL,
+  logo: OG_IMAGE_URL,
+  description: COMPANY_DESCRIPTION,
   address: {
     '@type': 'PostalAddress',
     streetAddress: '40 Pacifica',
@@ -43,96 +54,67 @@ const jsonLd = {
   },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+1-562-330-9823',
+    telephone: CONTACT_PHONE_E164,
     contactType: 'customer service',
-    email: 'lvvkatatech@gmail.com',
+    email: CONTACT_EMAIL,
   },
   // Ссылки на соцсети — Google использует их для верификации компании
-  sameAs: [
-    'https://github.com/katatech',
-    'https://linkedin.com/company/katatech',
-    'https://instagram.com/katatech',
-  ],
+  sameAs: Object.values(SOCIAL_LINKS),
+};
+
+export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: 'Kata — Mobile Application Development',
+  description: COMPANY_DESCRIPTION,
+  applicationName: COMPANY_NAME,
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Kata — Mobile Application Development',
+    description:
+      'We build next-generation iOS and Android apps. 1M+ active users, 7+ years of expertise.',
+    url: SITE_URL,
+    siteName: COMPANY_NAME,
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+      },
+    ],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Kata — Mobile Application Development',
+    description:
+      'We build next-generation iOS and Android apps. 1M+ active users, 7+ years of expertise.',
+    images: [OG_IMAGE_URL],
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.svg', sizes: 'any' },
+    ],
+    apple: '/favicon.svg',
+  },
+  manifest: '/site.webmanifest',
+  verification: GOOGLE_SITE_VERIFICATION
+    ? {
+        google: GOOGLE_SITE_VERIFICATION,
+      }
+    : undefined,
+};
+
+export const viewport = {
+  themeColor: '#6366f1',
 };
 
 export default function Layout({ children }) {
   return (
     <html lang="en">
       <head>
-        {/* Основные SEO теги — название и описание страницы */}
-        <title>Kata — Mobile Application Development</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta
-          name="description"
-          content="Kata — Expert Mobile Application Developers. We build next-generation iOS and Android apps that reach millions of users."
-        />
-
-        {/* ----------------------------------------------------
-            Open Graph теги
-            Используются когда ссылку на сайт отправляют в:
-            Facebook, LinkedIn, Telegram, WhatsApp и т.д.
-            Определяют как выглядит превью ссылки (картинка, заголовок)
-        ---------------------------------------------------- */}
-        <meta property="og:title" content="Kata — Mobile Application Development" />
-        <meta
-          property="og:description"
-          content="We build next-generation iOS and Android apps. 1M+ active users, 7+ years of expertise."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Kata" />
-        <meta property="og:url" content="https://kata-es4q.vercel.app" />
-        {/* og:image — картинка которая показывается при шеринге в соцсетях */}
-        <meta property="og:image" content="https://kata-es4q.vercel.app/images/Nikolas.PNG" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-
-        {/* ----------------------------------------------------
-            Twitter / X теги
-            Аналог Open Graph но специально для Twitter/X
-            summary_large_image = большая картинка в превью
-        ---------------------------------------------------- */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Kata — Mobile Application Development" />
-        <meta
-          name="twitter:description"
-          content="We build next-generation iOS and Android apps. 1M+ active users, 7+ years of expertise."
-        />
-
-        {/* ----------------------------------------------------
-            Google Site Verification
-            Нужен для подтверждения владения сайтом в:
-            - Google Search Console (SEO)
-            - Google Play Console (для публикации Android приложений)
-
-            Как получить:
-            1. Зайди на search.google.com/search-console
-            2. Добавь сайт → выбери "HTML tag"
-            3. Скопируй content="..." и вставь ниже
-            4. Раскомментируй строку
-        ---------------------------------------------------- */}
-        {/* <meta name="google-site-verification" content="ВСТАВЬ_КОД_СЮДА" /> */}
-
-        {/* ----------------------------------------------------
-            Canonical URL
-            Говорит Google: "Это основной адрес сайта"
-            Предотвращает проблемы с дублированием контента
-            ВАЖНО: когда купишь домен — обнови на реальный домен
-        ---------------------------------------------------- */}
-        <link rel="canonical" href="https://kata-es4q.vercel.app" />
-
-        {/* ----------------------------------------------------
-            Favicon и Web Manifest
-            - favicon.svg — иконка во вкладке браузера
-            - apple-touch-icon — иконка при добавлении на экран iPhone
-            - manifest — позволяет установить сайт как приложение (PWA)
-            - theme-color — цвет строки браузера на мобильных устройствах
-        ---------------------------------------------------- */}
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="icon" href="/favicon.svg" sizes="any" />
-        <link rel="apple-touch-icon" href="/favicon.svg" />
-        <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content="#6366f1" />
-
         {/* ----------------------------------------------------
             JSON-LD Structured Data
             Вставляем данные об организации прямо в HTML
@@ -149,6 +131,7 @@ export default function Layout({ children }) {
         <CursorGlow />      {/* Эффект свечения вокруг курсора мыши */}
         <ScrollProgress />  {/* Полоска прогресса скролла вверху страницы */}
         <BackToTop />       {/* Кнопка "вернуться наверх" */}
+        <CommandPalette />  {/* Быстрая навигация по Cmd/Ctrl+K */}
         <Navbar />          {/* Навигационное меню */}
 
         {/* children — это контент каждой конкретной страницы */}
@@ -174,7 +157,7 @@ export default function Layout({ children }) {
               {/* Ссылки на соцсети */}
               <div className="footerSocials">
                 <a
-                  href="https://github.com/katatech"
+                  href={SOCIAL_LINKS.github}
                   className="footerSocialBtn"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -183,7 +166,7 @@ export default function Layout({ children }) {
                   <FaGithub />
                 </a>
                 <a
-                  href="https://linkedin.com/company/katatech"
+                  href={SOCIAL_LINKS.linkedin}
                   className="footerSocialBtn"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -192,7 +175,7 @@ export default function Layout({ children }) {
                   <FaLinkedinIn />
                 </a>
                 <a
-                  href="https://instagram.com/katatech"
+                  href={SOCIAL_LINKS.instagram}
                   className="footerSocialBtn"
                   target="_blank"
                   rel="noopener noreferrer"

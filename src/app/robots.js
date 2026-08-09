@@ -1,3 +1,5 @@
+import { SITE_URL } from './siteConfig';
+
 // ============================================================
 // robots.js — Автоматическая генерация robots.txt
 // ============================================================
@@ -16,7 +18,7 @@
 // Проверить результат: https://kata-es4q.vercel.app/robots.txt
 // ============================================================
 
-const BASE_URL = 'https://kata-es4q.vercel.app';
+export const dynamic = 'force-static';
 
 export default function robots() {
   return {
@@ -25,6 +27,6 @@ export default function robots() {
       allow: '/',       // Разрешаем индексировать весь сайт
     },
     // Ссылка на sitemap — помогает Google найти все страницы
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

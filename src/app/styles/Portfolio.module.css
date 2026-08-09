@@ -2,11 +2,26 @@
   background: #030712;
   padding: 140px 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
 }
 
 .container {
   max-width: 1100px;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.atmosphere {
+  position: absolute;
+  inset: 80px 0 auto;
+  height: 320px;
+  background:
+    radial-gradient(circle at 15% 35%, rgba(34, 211, 238, 0.12), transparent 30%),
+    radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.14), transparent 34%);
+  pointer-events: none;
+  filter: blur(10px);
 }
 
 .header {
@@ -96,12 +111,44 @@
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
   cursor: default;
   position: relative;
+  isolation: isolate;
 }
 
 .card:hover {
   transform: translateY(-10px);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
   border-color: rgba(255, 255, 255, 0.15);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.12) 35%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card:hover::before {
+  transform: translateX(130%);
+}
+
+.cardAura {
+  position: absolute;
+  inset: auto -20% -32% auto;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.18), transparent 72%);
+  filter: blur(16px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.card:hover .cardAura {
+  opacity: 1;
 }
 
 /* Кликабельные карточки (Engineering IQ Test и др.) — cursor pointer */
@@ -143,6 +190,17 @@
   justify-content: center;
   position: relative;
   padding: 24px;
+  overflow: hidden;
+}
+
+.cardTop::after {
+  content: '';
+  position: absolute;
+  inset: auto -10% -35% 10%;
+  height: 90px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.24), transparent 70%);
+  filter: blur(22px);
+  opacity: 0.75;
 }
 
 .cardIcon {

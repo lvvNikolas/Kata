@@ -9,6 +9,13 @@
 // → Privacy Policy URL: https://kata-es4q.vercel.app/engineering-iq-privacy
 // ============================================================
 
+import {
+  COMPANY_ADDRESS,
+  COMPANY_NAME,
+  ENGINEERING_IQ_CONTACT_EMAIL,
+  SITE_URL,
+} from '../siteConfig';
+
 // SEO метаданные специально для этой страницы
 export const metadata = {
   title: 'Privacy Policy — Engineering IQ Test',
@@ -17,10 +24,8 @@ export const metadata = {
 
 // Константы — обновляй в одном месте
 const EFFECTIVE_DATE = 'April 28, 2026';
-const CONTACT_EMAIL = 'lvniki26@gmail.com';
+const CONTACT_EMAIL = ENGINEERING_IQ_CONTACT_EMAIL;
 const APP_NAME = 'Engineering IQ Test';
-const COMPANY_NAME = 'Kata';
-const WEBSITE = 'https://kata-es4q.vercel.app';
 
 export default function EngineeringIQPrivacy() {
   return (
@@ -145,11 +150,11 @@ export default function EngineeringIQPrivacy() {
             <strong>Company:</strong> {COMPANY_NAME}
           </li>
           <li style={styles.listItem}>
-            <strong>Address:</strong> 40 Pacifica, Irvine, CA 92618, United States
+            <strong>Address:</strong> {COMPANY_ADDRESS}
           </li>
           <li style={styles.listItem}>
             <strong>Website:</strong>{' '}
-            <a href={WEBSITE} style={styles.link}>{WEBSITE}</a>
+            <a href={SITE_URL} style={styles.link}>{SITE_URL}</a>
           </li>
         </ul>
       </Section>

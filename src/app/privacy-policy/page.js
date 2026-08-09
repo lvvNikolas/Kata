@@ -21,6 +21,13 @@
 // ВАЖНО: Когда купишь домен — обнови WEBSITE на реальный адрес
 // ============================================================
 
+import {
+  COMPANY_ADDRESS,
+  COMPANY_NAME,
+  CONTACT_EMAIL,
+  SITE_URL,
+} from '../siteConfig';
+
 // Метаданные страницы для SEO
 export const metadata = {
   title: 'Privacy Policy — Kata',
@@ -29,9 +36,6 @@ export const metadata = {
 
 // Константы — чтобы легко обновить в одном месте
 const EFFECTIVE_DATE = 'April 3, 2026'; // Дата вступления в силу
-const CONTACT_EMAIL = 'lvvkatatech@gmail.com';
-const COMPANY_NAME = 'Kata';
-const WEBSITE = 'https://kata-es4q.vercel.app'; // TODO: заменить на реальный домен
 
 export default function PrivacyPolicy() {
   return (
@@ -43,7 +47,7 @@ export default function PrivacyPolicy() {
 
       {/* Вводный параграф — кто мы и о чём эта политика */}
       <p style={styles.text}>
-        {COMPANY_NAME} operates the {WEBSITE} website and mobile applications
+        {COMPANY_NAME} operates the {SITE_URL} website and mobile applications
         (collectively, the Service). This Privacy Policy explains how we collect, use, disclose,
         and protect your information when you use our Service.
       </p>
@@ -161,8 +165,8 @@ export default function PrivacyPolicy() {
         <p style={styles.text}>If you have questions or concerns about this Privacy Policy, please contact us:</p>
         <ul style={styles.list}>
           <li style={styles.listItem}><strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`} style={styles.link}>{CONTACT_EMAIL}</a></li>
-          <li style={styles.listItem}><strong>Address:</strong> 40 Pacifica, Irvine, CA 92618, United States</li>
-          <li style={styles.listItem}><strong>Website:</strong> <a href={WEBSITE} style={styles.link}>{WEBSITE}</a></li>
+          <li style={styles.listItem}><strong>Address:</strong> {COMPANY_ADDRESS}</li>
+          <li style={styles.listItem}><strong>Website:</strong> <a href={SITE_URL} style={styles.link}>{SITE_URL}</a></li>
         </ul>
       </Section>
     </div>

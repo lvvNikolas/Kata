@@ -24,6 +24,13 @@
 // ВАЖНО: Когда купишь домен — обнови WEBSITE на реальный адрес
 // ============================================================
 
+import {
+  COMPANY_ADDRESS,
+  COMPANY_NAME,
+  CONTACT_EMAIL,
+  SITE_URL,
+} from '../siteConfig';
+
 // Метаданные страницы для SEO
 export const metadata = {
   title: 'Terms of Use — Kata',
@@ -32,9 +39,6 @@ export const metadata = {
 
 // Константы — чтобы легко обновить в одном месте
 const EFFECTIVE_DATE = 'April 3, 2026'; // Дата вступления в силу
-const CONTACT_EMAIL = 'lvvkatatech@gmail.com';
-const COMPANY_NAME = 'Kata';
-const WEBSITE = 'https://kata-es4q.vercel.app'; // TODO: заменить на реальный домен
 
 export default function TermsOfUse() {
   return (
@@ -46,7 +50,7 @@ export default function TermsOfUse() {
 
       {/* Вводный параграф */}
       <p style={styles.text}>
-        Please read these Terms of Use carefully before using the {WEBSITE} website
+        Please read these Terms of Use carefully before using the {SITE_URL} website
         and mobile applications operated by {COMPANY_NAME}. By accessing or using our Service,
         you agree to be bound by these Terms.
       </p>
@@ -156,8 +160,8 @@ export default function TermsOfUse() {
         <p style={styles.text}>If you have any questions about these Terms, please contact us:</p>
         <ul style={styles.list}>
           <li style={styles.listItem}><strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`} style={styles.link}>{CONTACT_EMAIL}</a></li>
-          <li style={styles.listItem}><strong>Address:</strong> 40 Pacifica, Irvine, CA 92618, United States</li>
-          <li style={styles.listItem}><strong>Website:</strong> <a href={WEBSITE} style={styles.link}>{WEBSITE}</a></li>
+          <li style={styles.listItem}><strong>Address:</strong> {COMPANY_ADDRESS}</li>
+          <li style={styles.listItem}><strong>Website:</strong> <a href={SITE_URL} style={styles.link}>{SITE_URL}</a></li>
         </ul>
       </Section>
     </div>

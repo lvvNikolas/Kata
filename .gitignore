@@ -38,3 +38,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# stale next build dirs
+/.next.stale-*/
+
+# macOS
+.DS_Store
+**/.DS_Store

@@ -26,33 +26,45 @@
 // и возвращать его с Content-Type: application/json
 // ============================================================
 
-const appleAppSiteAssociation = {
-  applinks: {
-    apps: [], // Оставить пустым — это требование Apple
-    details: [
-      {
-        // TODO: Замени на реальный App ID после регистрации в Apple Developer Program
-        // Формат: "TEAM_ID.BUNDLE_ID"
-        appID: 'TEAMID.com.katatech.app',
-        paths: ['*'], // '*' = все пути сайта открываются в приложении
-      },
-    ],
-  },
-  // Shared Web Credentials — автозаполнение паролей между сайтом и приложением
-  webcredentials: {
-    // TODO: Замени на реальный App ID
-    apps: ['TEAMID.com.katatech.app'],
-  },
-};
+const appIds = (process.env.APPLE_APP_IDS || '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
+
+export const dynamic = 'force-static';
 
 // GET handler — Next.js Route Handler
 // Apple обращается по GET запросу к этому URL
 export function GET() {
+  if (appIds.length === 0) {
+    return new Response('Apple app association is not configured.', {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  const appleAppSiteAssociation = {
+    applinks: {
+      apps: [],
+      details: appIds.map((appID) => ({
+        appID,
+        paths: ['*'],
+      })),
+    },
+    webcredentials: {
+      apps: appIds,
+    },
+  };
+
   return new Response(JSON.stringify(appleAppSiteAssociation), {
     status: 200,
     headers: {
       // Apple требует именно этот Content-Type
       'Content-Type': 'application/json',
+      'Cache-Control': 'public, max-age=3600',
     },
   });
 }

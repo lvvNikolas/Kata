@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styles from '../styles/Navbar.module.css';
 
@@ -10,7 +10,6 @@ const navItems = [
   ['process', 'Process'],
   ['portfolio', 'Portfolio'],
   ['tech-stack', 'Tech Stack'],
-  ['team', 'Team'],
   ['faq', 'FAQ'],
   ['contact', 'Contact'],
 ];
@@ -23,9 +22,29 @@ export default function Navbar() {
   // Scroll state
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 60);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [menuOpen]);
 
   // Active section via IntersectionObserver
   useEffect(() => {
@@ -53,6 +72,11 @@ export default function Navbar() {
     setMenuOpen(false);
   };
 
+  const openCommandPalette = () => {
+    window.dispatchEvent(new Event('open-command-palette'));
+    setMenuOpen(false);
+  };
+
   return (
     <>
       <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
@@ -61,9 +85,12 @@ export default function Navbar() {
         </Link>
 
         <button
+          type="button"
           className={`${styles.burger} ${menuOpen ? styles.burgerOpen : ''}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
         >
           <span />
           <span />
@@ -74,6 +101,7 @@ export default function Navbar() {
           {navItems.map(([id, label]) => (
             <li key={id}>
               <button
+                type="button"
                 onClick={() => scrollTo(id)}
                 className={`${styles.navLink} ${activeSection === id ? styles.active : ''}`}
               >
@@ -82,14 +110,38 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
+
+        <button
+          type="button"
+          className={styles.commandBtn}
+          onClick={openCommandPalette}
+          aria-label="Open quick actions"
+        >
+          <span>Quick</span>
+          <span className={styles.commandKey}>⌘K</span>
+        </button>
       </nav>
 
       {/* Mobile drawer */}
-      <div className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`}>
+      <div
+        id="mobile-navigation"
+        className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`}
+        aria-hidden={!menuOpen}
+      >
         <ul className={styles.drawerLinks}>
+          <li>
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              className={styles.drawerLink}
+            >
+              Quick Actions
+            </button>
+          </li>
           {navItems.map(([id, label]) => (
             <li key={id}>
               <button
+                type="button"
                 onClick={() => scrollTo(id)}
                 className={`${styles.drawerLink} ${activeSection === id ? styles.drawerActive : ''}`}
               >
@@ -100,7 +152,12 @@ export default function Navbar() {
         </ul>
       </div>
       {menuOpen && (
-        <div className={styles.overlay} onClick={() => setMenuOpen(false)} />
+        <button
+          type="button"
+          className={styles.overlay}
+          onClick={() => setMenuOpen(false)}
+          aria-label="Close menu"
+        />
       )}
     </>
   );

@@ -12,6 +12,15 @@ function PhoneMockup() {
     <div className={styles.phoneSide}>
       <div className={styles.phoneGlow} />
       <div className={styles.phoneGlow2} />
+      <div className={styles.floatCardPrimary}>
+        <span className={styles.floatCardLabel}>Launch window</span>
+        <strong>10 weeks</strong>
+      </div>
+      <div className={styles.floatCardSecondary}>
+        <span className={styles.floatCardLabel}>Live ops</span>
+        <strong>99.98%</strong>
+      </div>
+      <div className={styles.floatChip}>App Store + Google Play</div>
       <div className={styles.phoneDevice}>
         <div className={styles.phoneNotch} />
         <div className={styles.phoneScreen}>
@@ -281,6 +290,15 @@ export default function Header() {
             >
               View Projects
             </button>
+          </div>
+
+          <div className={styles.signalRow}>
+            <div className={styles.signalPill}>
+              <span className={styles.signalDot} />
+              product strategy
+            </div>
+            <div className={styles.signalPill}>design systems</div>
+            <div className={styles.signalPill}>growth loops</div>
           </div>
         </div>
 

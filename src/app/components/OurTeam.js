@@ -63,16 +63,17 @@ export default function OurTeam() {
                 <p className={`${styles.memberRole} ${member.ceo ? styles.ceoRole : ''}`}>
                   {member.role}
                 </p>
-                <a
-                  href={member.linkedin}
-                  className={styles.linkedinBtn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${member.name} on LinkedIn`}
-                  onClick={(e) => member.linkedin === '#' && e.preventDefault()}
-                >
-                  <FaLinkedinIn />
-                </a>
+                {member.linkedin !== '#' && (
+                  <a
+                    href={member.linkedin}
+                    className={styles.linkedinBtn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} on LinkedIn`}
+                  >
+                    <FaLinkedinIn />
+                  </a>
+                )}
               </div>
             </Reveal>
           ))}
