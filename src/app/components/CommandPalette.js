@@ -53,7 +53,6 @@ const sections = [
   ['services', 'Services', 'capabilities product design support offering'],
   ['process', 'Process', 'workflow discovery sprints launch how we work'],
   ['portfolio', 'Portfolio', 'projects apps work case studies'],
-  ['team', 'Team', 'people staff engineers founders'],
   ['tech-stack', 'Tech Stack', 'technology tools engineering flutter react'],
   ['faq', 'FAQ', 'questions answers help'],
   ['contact', 'Contact', 'estimator brief email phone hire us'],

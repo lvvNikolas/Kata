@@ -1,7 +1,7 @@
 .section {
-  background: #06091a;
+  background: var(--bg-alt);
   padding: 140px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--ov-05);
   overflow: hidden;
 }
 
@@ -18,7 +18,7 @@
 
 .label {
   display: inline-block;
-  color: #6366f1;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -29,14 +29,14 @@
 .title {
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-strong);
   letter-spacing: -1.5px;
   margin-bottom: 16px;
   line-height: 1.1;
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -44,7 +44,7 @@
 
 .subtitle {
   font-size: 18px;
-  color: #64748b;
+  color: var(--text-dim);
   max-width: 540px;
   margin: 0 auto;
   line-height: 1.6;
@@ -67,12 +67,12 @@
 
 .fadeLeft {
   left: 0;
-  background: linear-gradient(90deg, #06091a 0%, transparent 100%);
+  background: linear-gradient(90deg, var(--bg-alt) 0%, transparent 100%);
 }
 
 .fadeRight {
   right: 0;
-  background: linear-gradient(-90deg, #06091a 0%, transparent 100%);
+  background: linear-gradient(-90deg, var(--bg-alt) 0%, transparent 100%);
 }
 
 .marqueeTrack {
@@ -107,13 +107,13 @@
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--ov-04);
+  border: 1px solid var(--ov-07);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 26px;
-  color: var(--tech-color, #94a3b8);
+  color: var(--tech-color, var(--text-muted));
   transition: all 0.3s ease;
   position: relative;
 }
@@ -123,26 +123,26 @@
   border-color: color-mix(in srgb, var(--tech-color) 40%, transparent);
   transform: translateY(-6px) scale(1.08);
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.4),
+    0 12px 32px var(--shadow-md),
     0 0 20px color-mix(in srgb, var(--tech-color) 20%, transparent);
 }
 
 .techName {
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
   letter-spacing: 0.3px;
   text-align: center;
   transition: color 0.3s ease;
 }
 
 .techItem:hover .techName {
-  color: #e2e8f0;
+  color: var(--text);
 }
 
 .techCategory {
   font-size: 9px;
-  color: #334155;
+  color: var(--text-faint);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -151,7 +151,7 @@
 }
 
 .techItem:hover .techCategory {
-  color: #475569;
+  color: var(--text-faint);
 }
 
 @media (max-width: 600px) {

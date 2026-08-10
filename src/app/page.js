@@ -3,7 +3,6 @@ import About from './components/About';
 import Services from './components/Services';
 import Process from './components/Process';
 import Portfolio from './components/Portfolio';
-import OurTeam from './components/OurTeam';
 import Testimonials from './components/Testimonials';
 import TechnologyStack from './components/TechnologyStack';
 import FAQ from './components/FAQ';
@@ -13,9 +12,13 @@ import { faqs } from './data/faqs';
 // ============================================================
 // Главная страница
 // ============================================================
-// OurTeam раньше существовал как файл, но нигде не подключался —
-// 85 строк компонента и 200 строк CSS просто не попадали на сайт,
-// а пункт «Team» отсутствовал в навигации. Теперь секция на месте.
+// Секции «Команда» здесь намеренно нет. Компонент OurTeam лежал
+// в проекте, но никогда не подключался, а его данные состояли
+// почти целиком из заглушек (стоковые фото, вымышленные имена).
+// Публиковать несуществующих сотрудников для сервисной компании —
+// репутационный и юридический риск, поэтому секция удалена
+// целиком. Вернуть её можно из истории git, когда появятся
+// реальные люди: git log -- src/app/components/OurTeam.js
 // ============================================================
 
 // ------------------------------------------------------------
@@ -51,7 +54,6 @@ export default function HomePage() {
       <Services />
       <Process />
       <Portfolio />
-      <OurTeam />
       <Testimonials />
       <TechnologyStack />
       <FAQ />

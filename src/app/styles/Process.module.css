@@ -1,7 +1,7 @@
 .section {
-  background: #030712;
+  background: var(--bg);
   padding: 140px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--ov-05);
 }
 
 .container {
@@ -16,7 +16,7 @@
 
 .label {
   display: inline-block;
-  color: #6366f1;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -27,14 +27,14 @@
 .title {
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-strong);
   letter-spacing: -1.5px;
   margin-bottom: 16px;
   line-height: 1.1;
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -42,7 +42,7 @@
 
 .subtitle {
   font-size: 18px;
-  color: #64748b;
+  color: var(--text-dim);
   max-width: 440px;
   margin: 0 auto;
   line-height: 1.6;
@@ -75,8 +75,8 @@
 }
 
 .step {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--ov-02);
+  border: 1px solid var(--ov-05);
   border-radius: 20px;
   padding: 32px 28px 36px;
   transition: all 0.35s ease;
@@ -89,7 +89,7 @@
   background: rgba(99, 102, 241, 0.05);
   border-color: rgba(99, 102, 241, 0.18);
   transform: translateY(-5px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 20px 60px var(--shadow-md);
 }
 
 .stepTop {
@@ -102,7 +102,7 @@
 .stepNum {
   font-size: 13px;
   font-weight: 800;
-  color: #6366f1;
+  color: var(--brand);
   letter-spacing: 1px;
   background: rgba(99, 102, 241, 0.1);
   border: 1px solid rgba(99, 102, 241, 0.2);
@@ -122,14 +122,14 @@
 .stepTitle {
   font-size: 19px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: var(--text);
   margin-bottom: 12px;
   line-height: 1.3;
 }
 
 .stepDesc {
   font-size: 14px;
-  color: #64748b;
+  color: var(--text-dim);
   line-height: 1.75;
   margin: 0;
 }

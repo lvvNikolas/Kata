@@ -1,7 +1,7 @@
 .section {
-  background: #030712;
+  background: var(--bg);
   padding: 140px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--ov-05);
 }
 
 .container {
@@ -26,7 +26,7 @@
 
 .label {
   display: inline-block;
-  color: #6366f1;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -36,14 +36,14 @@
 .title {
   font-size: clamp(36px, 4.5vw, 60px);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-strong);
   line-height: 1.08;
   letter-spacing: -1.5px;
   margin: 0;
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -51,7 +51,7 @@
 
 .body {
   font-size: 17px;
-  color: #64748b;
+  color: var(--text-dim);
   line-height: 1.8;
   margin: 0;
   max-width: 460px;
@@ -75,7 +75,7 @@
 .quoteIcon {
   font-size: 72px;
   line-height: 1;
-  color: #6366f1;
+  color: var(--brand);
   opacity: 0.3;
   font-family: Georgia, serif;
   position: absolute;
@@ -86,7 +86,7 @@
 .quoteText {
   font-size: 22px;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--text);
   line-height: 1.5;
   font-style: italic;
   margin: 0;
@@ -98,15 +98,15 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ov-06);
+  border: 1px solid var(--ov-06);
   border-radius: 20px;
   overflow: hidden;
   margin-bottom: 64px;
 }
 
 .metricItem {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ov-02);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -123,7 +123,7 @@
   font-size: clamp(28px, 4vw, 44px);
   font-weight: 800;
   letter-spacing: -1.5px;
-  background: linear-gradient(135deg, #f8fafc, #94a3b8);
+  background: linear-gradient(135deg, var(--text-strong), var(--text-muted));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -132,7 +132,7 @@
 
 .metricLabel {
   font-size: 12px;
-  color: #475569;
+  color: var(--text-faint);
   text-transform: uppercase;
   letter-spacing: 1px;
   font-weight: 600;
@@ -147,8 +147,8 @@
 }
 
 .valueCard {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ov-03);
+  border: 1px solid var(--ov-06);
   border-radius: 18px;
   padding: 32px 28px;
   transition: all 0.3s ease;
@@ -159,7 +159,7 @@
   background: rgba(99, 102, 241, 0.06);
   border-color: rgba(99, 102, 241, 0.2);
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 16px 40px var(--shadow-sm);
 }
 
 .valueIcon {
@@ -171,13 +171,13 @@
 .valueTitle {
   font-size: 18px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: var(--text);
   margin-bottom: 10px;
 }
 
 .valueText {
   font-size: 14px;
-  color: #64748b;
+  color: var(--text-dim);
   line-height: 1.7;
   margin: 0;
 }

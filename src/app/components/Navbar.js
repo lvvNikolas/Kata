@@ -6,13 +6,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import styles from '../styles/Navbar.module.css';
 import { useOverlay } from '../hooks/useOverlay';
 import MotionToggle from './MotionToggle';
+import ThemeToggle from './ThemeToggle';
 
 const navItems = [
   ['about', 'About'],
   ['services', 'Services'],
   ['process', 'Process'],
   ['portfolio', 'Portfolio'],
-  ['team', 'Team'],
   ['tech-stack', 'Tech Stack'],
   ['faq', 'FAQ'],
   ['contact', 'Contact'],
@@ -183,6 +183,7 @@ export default function Navbar() {
         </ul>
 
         <div className={styles.navActions}>
+          <ThemeToggle />
           <MotionToggle />
           <button
             type="button"
@@ -215,11 +216,12 @@ export default function Navbar() {
         {...(menuOpen ? {} : { inert: true })}
       >
         <ul className={styles.drawerLinks}>
-          {/* На мобильных тумблер анимации живёт здесь —
-              в навбаре для него нет места рядом с бургером. */}
+          {/* На мобильных тумблеры темы и анимации живут здесь —
+              в навбаре для них нет места рядом с бургером. */}
           <li className={styles.drawerTools}>
+            <ThemeToggle />
             <MotionToggle />
-            <span className={styles.drawerToolsLabel}>Motion</span>
+            <span className={styles.drawerToolsLabel}>Appearance</span>
           </li>
           <li>
             <button

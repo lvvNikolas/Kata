@@ -1,7 +1,7 @@
 .section {
-  background: #030712;
+  background: var(--bg);
   padding: 140px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--ov-05);
   position: relative;
   overflow: hidden;
 }
@@ -31,7 +31,7 @@
 
 .label {
   display: inline-block;
-  color: #6366f1;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -42,14 +42,14 @@
 .title {
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-strong);
   letter-spacing: -1.5px;
   margin-bottom: 12px;
   line-height: 1.05;
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -57,7 +57,7 @@
 
 .subtitle {
   font-size: 18px;
-  color: #64748b;
+  color: var(--text-dim);
   margin: 0;
 }
 
@@ -71,9 +71,9 @@
 }
 
 .filterBtn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #64748b;
+  background: var(--ov-04);
+  border: 1px solid var(--ov-08);
+  color: var(--text-dim);
   font-size: 13px;
   font-weight: 600;
   padding: 8px 20px;
@@ -85,14 +85,14 @@
 }
 
 .filterBtn:hover {
-  color: #e2e8f0;
-  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--text);
+  border-color: var(--ov-15);
 }
 
 .filterActive {
   background: rgba(99, 102, 241, 0.15) !important;
   border-color: rgba(99, 102, 241, 0.4) !important;
-  color: #a5b4fc !important;
+  color: var(--brand-soft) !important;
 }
 
 /* Card Grid */
@@ -104,8 +104,8 @@
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ov-03);
+  border: 1px solid var(--ov-06);
   border-radius: 20px;
   overflow: hidden;
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
@@ -116,8 +116,8 @@
 
 .card:hover {
   transform: translateY(-10px);
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
-  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 32px 80px var(--shadow-lg);
+  border-color: var(--ov-15);
 }
 
 .card::before {
@@ -185,7 +185,7 @@
 /* Кольцо фокуса рисуем на всей карточке, а не на тексте ссылки —
    иначе с клавиатуры непонятно, что выделена именно карточка. */
 .cardLink:focus-visible::after {
-  outline: 2px solid #a5b4fc;
+  outline: 2px solid var(--brand-soft);
   outline-offset: 4px;
 }
 
@@ -211,7 +211,7 @@
   transition: opacity 0.28s ease, transform 0.28s ease;
   pointer-events: none;
   white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--ov-15);
 }
 
 /* Показываем Explore при наведении на кликабельную карточку */
@@ -274,14 +274,14 @@
 .cardName {
   font-size: 17px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: var(--text);
   margin: 0;
   line-height: 1.35;
 }
 
 .cardDesc {
   font-size: 14px;
-  color: #64748b;
+  color: var(--text-dim);
   line-height: 1.72;
   margin: 0;
   flex: 1;
@@ -303,12 +303,12 @@
 
 .platformIcon {
   font-size: 18px;
-  color: #334155;
+  color: var(--text-faint);
   transition: color 0.25s ease;
 }
 
 .card:hover .platformIcon {
-  color: #64748b;
+  color: var(--text-dim);
 }
 
 /* Кнопки магазинов должны быть НАД растянутой ссылкой карточки,
@@ -327,10 +327,10 @@
   gap: 5px;
   font-size: 11px;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-faint);
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--ov-04);
+  border: 1px solid var(--ov-07);
   padding: 4px 10px;
   border-radius: 8px;
   transition: all 0.2s ease;
@@ -338,7 +338,7 @@
 }
 
 .storeBtn:hover {
-  color: #a5b4fc;
+  color: var(--brand-soft);
   border-color: rgba(99, 102, 241, 0.35);
   background: rgba(99, 102, 241, 0.08);
 }
@@ -346,12 +346,12 @@
 /* Footer */
 .footer {
   padding-top: 28px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid var(--ov-04);
   text-align: center;
 }
 
 .privacyLink {
-  color: #334155;
+  color: var(--text-faint);
   font-size: 14px;
   text-decoration: none;
   font-weight: 500;
@@ -360,7 +360,7 @@
 }
 
 .privacyLink:hover {
-  color: #6366f1;
+  color: var(--brand);
 }
 
 @media (max-width: 900px) {

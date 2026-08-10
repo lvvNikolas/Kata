@@ -111,14 +111,24 @@ const jsonLd = {
 // Скрипт намеренно крошечный и синхронный: он должен успеть
 // отработать до первого кадра.
 // ------------------------------------------------------------
-const motionScript = `
+const preferencesScript = `
 (function() {
+  var root = document.documentElement;
   try {
-    var stored = localStorage.getItem('kata-motion');
-    var systemPrefers = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var reduced = stored ? stored === 'reduced' : systemPrefers;
-    if (reduced) document.documentElement.setAttribute('data-motion', 'reduced');
-  } catch (e) {}
+    // Тема: сохранённый выбор важнее системной настройки.
+    var storedTheme = localStorage.getItem('kata-theme');
+    var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    var theme = storedTheme || (prefersLight ? 'light' : 'dark');
+    root.setAttribute('data-theme', theme);
+
+    // Анимации: та же логика.
+    var storedMotion = localStorage.getItem('kata-motion');
+    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduced = storedMotion ? storedMotion === 'reduced' : prefersReduced;
+    if (reduced) root.setAttribute('data-motion', 'reduced');
+  } catch (e) {
+    // localStorage недоступен — остаётся тема по умолчанию.
+  }
 })();
 `;
 
@@ -176,10 +186,15 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#6366f1',
-  // Сайт тёмный — сообщаем браузеру, чтобы системные элементы
-  // (скроллбары, поля форм) сразу рисовались в тёмной палитре.
-  colorScheme: 'dark',
+  // Цвет строки браузера отдельно для каждой темы.
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#030712' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+  ],
+  // Сайт поддерживает обе темы, поэтому системные элементы
+  // (скроллбары, поля форм) должны следовать за выбранной.
+  // Конкретную тему задаёт color-scheme в globals.css.
+  colorScheme: 'light dark',
 };
 
 export default function Layout({ children }) {
@@ -190,10 +205,17 @@ export default function Layout({ children }) {
       // автоматически. Без этого атрибута каждая клиентская
       // навигация плавно «проезжала» бы всю страницу до верха.
       data-scroll-behavior="smooth"
+      // Инлайн-скрипт ниже проставляет здесь data-theme и data-motion
+      // ДО гидрации — иначе была бы вспышка чужой темы. Сервер об
+      // этих атрибутах не знает, и React справедливо ругался бы на
+      // расхождение. Подавляем предупреждение именно для <html>:
+      // на детей оно не распространяется, поэтому настоящие
+      // расхождения внутри приложения останутся видимыми.
+      suppressHydrationWarning
     >
       <head>
-        {/* Применяем настройку анимаций до первого кадра */}
-        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+        {/* Применяем тему и настройку анимаций до первого кадра */}
+        <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
 
         {/* ----------------------------------------------------
             JSON-LD Structured Data

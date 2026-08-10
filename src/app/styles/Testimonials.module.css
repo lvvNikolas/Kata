@@ -1,7 +1,7 @@
 .section {
-  background: #06091a;
+  background: var(--bg-alt);
   padding: 140px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--ov-05);
   overflow: hidden;
 }
 
@@ -18,7 +18,7 @@
 
 .label {
   display: inline-block;
-  color: #6366f1;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -29,14 +29,14 @@
 .title {
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-strong);
   letter-spacing: -1.5px;
   margin-bottom: 16px;
   line-height: 1.1;
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -44,7 +44,7 @@
 
 .subtitle {
   font-size: 18px;
-  color: #64748b;
+  color: var(--text-dim);
   max-width: 440px;
   margin: 0 auto;
   line-height: 1.6;
@@ -56,7 +56,7 @@
    подпись стилями нельзя, в этом весь её смысл. */
 .disclosure {
   margin: -12px 0 28px;
-  color: #475569;
+  color: var(--text-faint);
   font-size: 13px;
   font-style: italic;
   text-align: center;
@@ -81,12 +81,12 @@
 
 .fadeLeft {
   left: 0;
-  background: linear-gradient(90deg, #06091a 0%, transparent 100%);
+  background: linear-gradient(90deg, var(--bg-alt) 0%, transparent 100%);
 }
 
 .fadeRight {
   right: 0;
-  background: linear-gradient(-90deg, #06091a 0%, transparent 100%);
+  background: linear-gradient(-90deg, var(--bg-alt) 0%, transparent 100%);
 }
 
 .row {
@@ -127,8 +127,8 @@
 
 /* Card */
 .card {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--ov-025);
+  border: 1px solid var(--ov-07);
   border-radius: 20px;
   padding: 28px;
   width: 320px;
@@ -149,13 +149,13 @@
 }
 
 .star {
-  color: #fbbf24;
+  color: var(--star);
   font-size: 14px;
 }
 
 .text {
   font-size: 14px;
-  color: #94a3b8;
+  color: var(--text-muted);
   line-height: 1.8;
   margin: 0 0 20px;
 }
@@ -182,13 +182,13 @@
 .name {
   font-size: 14px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: var(--text);
   margin: 0;
 }
 
 .meta {
   font-size: 12px;
-  color: #475569;
+  color: var(--text-faint);
   margin: 2px 0 0;
 }
 

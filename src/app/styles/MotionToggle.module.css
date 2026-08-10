@@ -10,9 +10,9 @@
   height: 38px;
   flex: 0 0 auto;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
-  color: #d0d9e8;
+  border: 1px solid var(--ov-08);
+  background: var(--ov-04);
+  color: var(--text);
   cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
@@ -25,12 +25,12 @@
 .toggle:hover {
   border-color: rgba(99, 102, 241, 0.28);
   background: rgba(99, 102, 241, 0.1);
-  color: #f8fafc;
+  color: var(--text-strong);
 }
 
 /* Активное (нажатое) состояние — анимации отключены. */
 .toggle[aria-pressed='true'] {
   border-color: rgba(99, 102, 241, 0.45);
   background: rgba(99, 102, 241, 0.16);
-  color: #a5b4fc;
+  color: var(--brand-soft);
 }

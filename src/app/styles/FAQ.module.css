@@ -1,7 +1,7 @@
 .section {
-  background: #030712;
+  background: var(--bg);
   padding: 140px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--ov-05);
 }
 
 .container {
@@ -16,7 +16,7 @@
 
 .label {
   display: inline-block;
-  color: #6366f1;
+  color: var(--brand);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
@@ -27,14 +27,14 @@
 .title {
   font-size: clamp(36px, 5vw, 58px);
   font-weight: 800;
-  color: #f8fafc;
+  color: var(--text-strong);
   letter-spacing: -1.5px;
   margin-bottom: 16px;
   line-height: 1.1;
 }
 
 .accent {
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  background: linear-gradient(135deg, var(--brand), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -42,7 +42,7 @@
 
 .subtitle {
   font-size: 18px;
-  color: #64748b;
+  color: var(--text-dim);
   max-width: 440px;
   margin: 0 auto;
   line-height: 1.6;
@@ -55,8 +55,8 @@
 }
 
 .item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--ov-02);
+  border: 1px solid var(--ov-06);
   border-radius: 16px;
   overflow: hidden;
   transition: border-color 0.3s ease, background 0.3s ease;
@@ -90,30 +90,30 @@
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-soft);
   text-align: left;
   transition: color 0.25s ease;
 }
 
 .question:hover {
-  color: #e2e8f0;
+  color: var(--text);
 }
 
 .itemOpen .question {
-  color: #a5b4fc;
+  color: var(--brand-soft);
 }
 
 .icon {
   width: 22px;
   height: 22px;
-  color: #475569;
+  color: var(--text-faint);
   flex-shrink: 0;
   transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s ease;
 }
 
 .iconOpen {
   transform: rotate(180deg);
-  color: #6366f1;
+  color: var(--brand);
 }
 
 /* ------------------------------------------------------------
@@ -157,7 +157,7 @@
 
 .answerInner p {
   font-size: 15px;
-  color: #64748b;
+  color: var(--text-dim);
   line-height: 1.82;
   margin: 0;
 }

@@ -8,8 +8,8 @@
 
 .page {
   min-height: 100vh;
-  background: #030712;
-  color: #f8fafc;
+  background: var(--bg);
+  color: var(--text-strong);
 }
 
 /* ---------------- Шапка ---------------- */
@@ -18,7 +18,7 @@
   position: relative;
   overflow: hidden;
   padding: 140px 24px 64px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--ov-06);
 }
 
 .heroGlow {
@@ -51,18 +51,18 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 28px;
-  color: #475569;
+  color: var(--text-faint);
   font-size: 13px;
 }
 
 .breadcrumbs a {
-  color: #64748b;
+  color: var(--text-dim);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .breadcrumbs a:hover {
-  color: #a5b4fc;
+  color: var(--brand-soft);
 }
 
 .heroTop {
@@ -103,7 +103,7 @@
 .heroOverview {
   max-width: 680px;
   margin: 0 0 36px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 18px;
   line-height: 1.7;
 }
@@ -117,13 +117,13 @@
   margin: 0 0 36px;
   padding: 24px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ov-07);
+  background: var(--ov-03);
 }
 
 .metaItem dt {
   margin-bottom: 6px;
-  color: #64748b;
+  color: var(--text-dim);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -132,7 +132,7 @@
 
 .metaItem dd {
   margin: 0;
-  color: #e2e8f0;
+  color: var(--text);
   font-size: 15px;
   font-weight: 600;
 }
@@ -171,25 +171,25 @@
 }
 
 .storeBtn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #e2e8f0;
+  background: var(--ov-06);
+  border: 1px solid var(--ov-10);
+  color: var(--text);
 }
 
 .storeBtn:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--ov-10);
 }
 
 .ghostBtn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  border: 1px solid var(--ov-08);
+  color: var(--text-muted);
 }
 
 .ghostBtn:hover {
   border-color: rgba(99, 102, 241, 0.4);
-  color: #a5b4fc;
+  color: var(--brand-soft);
 }
 
 /* ---------------- Основной текст ---------------- */
@@ -214,7 +214,7 @@
 .blockText {
   margin: 0;
   max-width: 680px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 17px;
   line-height: 1.8;
 }
@@ -233,19 +233,19 @@
   gap: 6px;
   padding: 24px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ov-07);
+  background: var(--ov-03);
 }
 
 .resultValue {
-  color: var(--accent, #6366f1);
+  color: var(--accent, var(--brand));
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -1px;
 }
 
 .resultLabel {
-  color: #64748b;
+  color: var(--text-dim);
   font-size: 13px;
 }
 
@@ -270,7 +270,7 @@
 .ctaText {
   max-width: 460px;
   margin: 0 auto 24px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 16px;
   line-height: 1.7;
 }
@@ -279,8 +279,8 @@
   display: inline-block;
   padding: 15px 34px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #6366f1, #22d3ee);
-  color: #030712;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  color: var(--on-brand);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -300,11 +300,11 @@
   justify-content: space-between;
   gap: 16px;
   padding-top: 32px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--ov-06);
 }
 
 .pagerLink {
-  color: #64748b;
+  color: var(--text-dim);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -312,7 +312,7 @@
 }
 
 .pagerLink:hover {
-  color: #a5b4fc;
+  color: var(--brand-soft);
 }
 
 @media (max-width: 640px) {
