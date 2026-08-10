@@ -4,9 +4,9 @@
 // Этот файл оборачивает ВСЕ страницы сайта.
 // Здесь находятся:
 //   - SEO мета-теги (title, description, og, twitter)
-//   - Иконки и Web Manifest (для установки сайта на телефон)
 //   - Structured Data (JSON-LD) — помогает Google понять сайт
 //   - Глобальные компоненты (Navbar, Footer, Loader и т.д.)
+//   - Скрипт, применяющий настройку «меньше анимации» до отрисовки
 // ============================================================
 
 import './globals.css';
@@ -33,38 +33,101 @@ import {
 // ------------------------------------------------------------
 // JSON-LD Structured Data (Schema.org)
 // ------------------------------------------------------------
-// Это специальный формат данных для поисковиков (Google и др.)
-// Говорит Google: "Это организация, вот её адрес, контакты и соцсети"
-// Помогает появляться в расширенных результатах поиска (rich snippets)
+// Специальный формат данных для поисковиков. Раньше здесь была
+// только Organization; теперь добавлены:
+//
+//   - ProfessionalService — сообщает Google, что это сервисная
+//     компания с адресом и зоной обслуживания, а не просто сайт;
+//   - WebSite — связывает домен с брендом;
+//   - hasOfferCatalog — перечисляет услуги студии.
+//
+// Всё объединено через @graph: одна разметка вместо трёх
+// отдельных <script>, элементы ссылаются друг на друга по @id.
 // ------------------------------------------------------------
+const organizationId = `${SITE_URL}/#organization`;
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: COMPANY_NAME,
-  url: SITE_URL,
-  logo: OG_IMAGE_URL,
-  description: COMPANY_DESCRIPTION,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '40 Pacifica',
-    addressLocality: 'Irvine',
-    addressRegion: 'CA',
-    postalCode: '92618',
-    addressCountry: 'US',
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: CONTACT_PHONE_E164,
-    contactType: 'customer service',
-    email: CONTACT_EMAIL,
-  },
-  // Ссылки на соцсети — Google использует их для верификации компании
-  sameAs: Object.values(SOCIAL_LINKS),
+  '@graph': [
+    {
+      '@type': ['Organization', 'ProfessionalService'],
+      '@id': organizationId,
+      name: COMPANY_NAME,
+      url: SITE_URL,
+      // Логотип бренда, а не фотография человека: Google
+      // использует это поле в панели знаний.
+      logo: `${SITE_URL}/favicon.svg`,
+      image: OG_IMAGE_URL,
+      description: COMPANY_DESCRIPTION,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '40 Pacifica',
+        addressLocality: 'Irvine',
+        addressRegion: 'CA',
+        postalCode: '92618',
+        addressCountry: 'US',
+      },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: CONTACT_PHONE_E164,
+        contactType: 'customer service',
+        email: CONTACT_EMAIL,
+        availableLanguage: ['English'],
+      },
+      // Ссылки на соцсети — Google использует их для верификации компании
+      sameAs: Object.values(SOCIAL_LINKS),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Mobile development services',
+        itemListElement: [
+          'Mobile App Development',
+          'UX / UI Design',
+          'Support & Maintenance',
+        ].map((service) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: service },
+        })),
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: COMPANY_NAME,
+      publisher: { '@id': organizationId },
+    },
+  ],
 };
+
+// ------------------------------------------------------------
+// Скрипт, выполняемый ДО первой отрисовки
+// ------------------------------------------------------------
+// Читает сохранённый выбор пользователя (или системную настройку)
+// и сразу ставит атрибут на <html>. Без этого страница успевала
+// показать анимацию, и только потом её выключал React — заметная
+// вспышка движения именно у тех людей, которые просили её убрать.
+//
+// Скрипт намеренно крошечный и синхронный: он должен успеть
+// отработать до первого кадра.
+// ------------------------------------------------------------
+const motionScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('kata-motion');
+    var systemPrefers = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduced = stored ? stored === 'reduced' : systemPrefers;
+    if (reduced) document.documentElement.setAttribute('data-motion', 'reduced');
+  } catch (e) {}
+})();
+`;
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Kata — Mobile Application Development',
+  title: {
+    default: 'Kata — Mobile Application Development',
+    // Дочерние страницы подставляют своё название в шаблон.
+    template: `%s | ${COMPANY_NAME}`,
+  },
   description: COMPANY_DESCRIPTION,
   applicationName: COMPANY_NAME,
   alternates: {
@@ -76,13 +139,7 @@ export const metadata = {
       'We build next-generation iOS and Android apps. 1M+ active users, 7+ years of expertise.',
     url: SITE_URL,
     siteName: COMPANY_NAME,
-    images: [
-      {
-        url: OG_IMAGE_URL,
-        width: 1200,
-        height: 630,
-      },
-    ],
+    locale: 'en_US',
     type: 'website',
   },
   twitter: {
@@ -90,16 +147,26 @@ export const metadata = {
     title: 'Kata — Mobile Application Development',
     description:
       'We build next-generation iOS and Android apps. 1M+ active users, 7+ years of expertise.',
-    images: [OG_IMAGE_URL],
   },
+  // ------------------------------------------------------------
+  // Иконки
+  // ------------------------------------------------------------
+  // Раньше apple-touch-icon указывал на SVG. iOS его не понимает
+  // и вместо логотипа ставила на домашний экран скриншот страницы.
+  // Теперь для Apple отдаём настоящий PNG 180×180.
+  // PNG-файлы генерирует scripts/generate-icons.mjs из favicon.svg.
+  //
+  // og:image здесь не указан намеренно: его формирует
+  // opengraph-image.js — правильные 1200×630 вместо тяжёлого фото.
+  // ------------------------------------------------------------
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.svg', sizes: 'any' },
+      { url: '/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/favicon.svg',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
-  manifest: '/site.webmanifest',
   verification: GOOGLE_SITE_VERIFICATION
     ? {
         google: GOOGLE_SITE_VERIFICATION,
@@ -109,23 +176,56 @@ export const metadata = {
 
 export const viewport = {
   themeColor: '#6366f1',
+  // Сайт тёмный — сообщаем браузеру, чтобы системные элементы
+  // (скроллбары, поля форм) сразу рисовались в тёмной палитре.
+  colorScheme: 'dark',
 };
 
 export default function Layout({ children }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      // Next 16 больше не подменяет scroll-behavior при переходах
+      // автоматически. Без этого атрибута каждая клиентская
+      // навигация плавно «проезжала» бы всю страницу до верха.
+      data-scroll-behavior="smooth"
+    >
       <head>
+        {/* Применяем настройку анимаций до первого кадра */}
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+
         {/* ----------------------------------------------------
             JSON-LD Structured Data
-            Вставляем данные об организации прямо в HTML
             Google читает это и использует для rich snippets
         ---------------------------------------------------- */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+
+        {/* ----------------------------------------------------
+            Фолбэк для отключённого JavaScript
+            ----------------------------------------------------
+            Компонент Reveal рендерит блоки с opacity: 0 и
+            показывает их через IntersectionObserver. Без JS
+            наблюдатель не запустится, и весь контент остался бы
+            невидимым — а вместе с ним и текст для поисковика.
+        ---------------------------------------------------- */}
+        <noscript>
+          <style>{`
+            .revealRoot {
+              opacity: 1 !important;
+              transform: none !important;
+            }
+          `}</style>
+        </noscript>
       </head>
-      <body suppressHydrationWarning>
+      <body>
+        {/* Первая цель по Tab — переход сразу к контенту */}
+        <a href="#main-content" className="skipLink">
+          Skip to content
+        </a>
+
         {/* Глобальные UI компоненты которые видны на всех страницах */}
         <Loader />          {/* Анимация загрузки при первом открытии сайта */}
         <CursorGlow />      {/* Эффект свечения вокруг курсора мыши */}
@@ -135,7 +235,7 @@ export default function Layout({ children }) {
         <Navbar />          {/* Навигационное меню */}
 
         {/* children — это контент каждой конкретной страницы */}
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
 
         {/* ----------------------------------------------------
             Footer — подвал сайта
@@ -148,9 +248,11 @@ export default function Layout({ children }) {
               <span className="footerLogo">
                 Kata<span className="footerDot">.</span>
               </span>
-              <p>© 2026 Kata. All rights reserved.</p>
+              {/* Год берётся из системного времени — иначе копирайт
+                  устаревает каждое 1 января и его забывают править. */}
+              <p>© {new Date().getFullYear()} Kata. All rights reserved.</p>
               <p className="footerAddress">
-                <GiUsaFlag /> 40 Pacifica, Irvine, CA 92618
+                <GiUsaFlag aria-hidden="true" /> 40 Pacifica, Irvine, CA 92618
               </p>
             </div>
             <div className="footerRight">
@@ -163,7 +265,7 @@ export default function Layout({ children }) {
                   rel="noopener noreferrer"
                   aria-label="GitHub"
                 >
-                  <FaGithub />
+                  <FaGithub aria-hidden="true" />
                 </a>
                 <a
                   href={SOCIAL_LINKS.linkedin}
@@ -172,7 +274,7 @@ export default function Layout({ children }) {
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
                 >
-                  <FaLinkedinIn />
+                  <FaLinkedinIn aria-hidden="true" />
                 </a>
                 <a
                   href={SOCIAL_LINKS.instagram}
@@ -181,10 +283,13 @@ export default function Layout({ children }) {
                   rel="noopener noreferrer"
                   aria-label="Instagram"
                 >
-                  <FaInstagram />
+                  <FaInstagram aria-hidden="true" />
                 </a>
               </div>
               {/* Юридические страницы — обязательны для Google Play и Apple App Store */}
+              <Link href="/work" className="footerLink">
+                Work
+              </Link>
               <Link href="/privacy-policy" className="footerLink">
                 Privacy Policy
               </Link>

@@ -1,146 +1,131 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { FaEnvelope, FaPhone, FaTelegramPlane } from 'react-icons/fa';
 import Reveal from './Reveal';
+import Estimator from './Estimator';
 import { fireConfetti } from '../utils/confetti';
 import styles from '../styles/Contact.module.css';
 import {
+  BOOKING_URL,
   CONTACT_EMAIL,
   CONTACT_PHONE_DISPLAY,
-  FORMSPREE_ID,
+  CONTACT_PHONE_HREF,
+  TELEGRAM_URL,
 } from '../siteConfig';
 
-const contacts = [
+// ============================================================
+// Contact — контакты, калькулятор и форма заявки
+// ============================================================
+// Что изменилось:
+//
+//  1. Форма отправляется на собственный эндпоинт /api/contact,
+//     а не открывает почтовый клиент через mailto:. Прежний
+//     вариант терял заявки у всех, у кого клиент не настроен,
+//     и молча обрезал длинные сообщения на пределе длины URL.
+//     mailto остался только как ручной запасной выход, если
+//     сервер ответил ошибкой.
+//  2. Появилась ловушка для ботов (honeypot) — скрытое поле,
+//     которое заполняют только автоматы.
+//  3. Телефон берётся из siteConfig. Раньше в этом файле была
+//     своя строка 'tel:+15623309823', отдельная от номера в
+//     конфиге, — два источника правды для одного номера.
+//  4. Калькулятор вынесен в отдельный компонент и стал мастером
+//     из нескольких шагов.
+// ============================================================
+
+const CONTACT_CHANNELS = [
   {
     Icon: FaEnvelope,
     label: 'Email',
     value: CONTACT_EMAIL,
     href: `mailto:${CONTACT_EMAIL}`,
+    external: false,
   },
   {
     Icon: FaPhone,
     label: 'Phone',
     value: CONTACT_PHONE_DISPLAY,
-    href: 'tel:+15623309823',
+    href: CONTACT_PHONE_HREF,
+    external: false,
   },
   {
     Icon: FaTelegramPlane,
     label: 'Telegram',
     value: 'Message us on Telegram',
-    href: 'https://t.me/katatech',
+    href: TELEGRAM_URL,
+    external: true,
   },
 ];
 
-const projectTypes = [
-  { label: 'MVP', budget: 18000, weeks: 8 },
-  { label: 'Growth app', budget: 42000, weeks: 14 },
-  { label: 'Enterprise', budget: 85000, weeks: 24 },
-];
-
-const platformOptions = [
-  { label: 'iOS', multiplier: 1 },
-  { label: 'Android', multiplier: 1 },
-  { label: 'Both', multiplier: 1.45 },
-];
-
-const deliveryOptions = [
-  { label: 'Lean', budgetMultiplier: 0.88, weeksOffset: -2 },
-  { label: 'Balanced', budgetMultiplier: 1, weeksOffset: 0 },
-  { label: 'Premium', budgetMultiplier: 1.28, weeksOffset: 3 },
-];
-
-function buildEstimateBrief(estimate, estimateSummary) {
-  return [
-    `Project type: ${estimate.type}`,
-    `Platforms: ${estimate.platform}`,
-    `Delivery style: ${estimate.delivery}`,
-    `Estimated range: ${estimateSummary.budget}, ${estimateSummary.timeline}`,
-  ].join('\n');
-}
-
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle | loading | sent | draft | error
-  const [copyState, setCopyState] = useState('idle'); // idle | copied | error
-  const [estimate, setEstimate] = useState({
-    type: projectTypes[1].label,
-    platform: platformOptions[2].label,
-    delivery: deliveryOptions[1].label,
-  });
-  const isFormEndpointConfigured = Boolean(FORMSPREE_ID);
+  const [form, setForm] = useState({ name: '', email: '', message: '', company: '' });
+  // idle | loading | sent | error | unavailable
+  const [status, setStatus] = useState('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const estimateSummary = useMemo(() => {
-    const selectedType = projectTypes.find((item) => item.label === estimate.type);
-    const selectedPlatform = platformOptions.find((item) => item.label === estimate.platform);
-    const selectedDelivery = deliveryOptions.find((item) => item.label === estimate.delivery);
+  const onChange = (event) =>
+    setForm((previous) => ({ ...previous, [event.target.name]: event.target.value }));
 
-    const budget = Math.round(
-      (selectedType.budget * selectedPlatform.multiplier * selectedDelivery.budgetMultiplier) /
-        1000
-    );
-    const weeks = Math.max(4, selectedType.weeks + selectedDelivery.weeksOffset);
-
-    return {
-      budget: `$${budget}k+`,
-      timeline: `${weeks}-${weeks + 4} weeks`,
-    };
-  }, [estimate]);
-
-  const onChange = (e) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-
-  const updateEstimate = (key, value) => {
-    setEstimate((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const addEstimateToMessage = () => {
-    const brief = buildEstimateBrief(estimate, estimateSummary);
-    setForm((prev) => ({
-      ...prev,
-      message: prev.message ? `${prev.message}\n\n${brief}` : brief,
+  /** Дописывает бриф из калькулятора в поле сообщения. */
+  const addBriefToMessage = (brief) => {
+    setForm((previous) => ({
+      ...previous,
+      message: previous.message ? `${previous.message}\n\n${brief}` : brief,
     }));
+
+    // Переводим человека к полю, куда только что попал текст, —
+    // иначе неочевидно, что кнопка вообще сработала.
+    document.getElementById('message')?.focus();
   };
 
-  const copyEstimateBrief = async () => {
-    try {
-      await navigator.clipboard.writeText(buildEstimateBrief(estimate, estimateSummary));
-      setCopyState('copied');
-      window.setTimeout(() => setCopyState('idle'), 1800);
-    } catch {
-      setCopyState('error');
-      window.setTimeout(() => setCopyState('idle'), 1800);
-    }
+  /** Запасной путь: собрать письмо в почтовом клиенте вручную. */
+  const openMailClient = () => {
+    const subject = encodeURIComponent(`Inquiry from ${form.name || 'the website'}`);
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
+    );
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!isFormEndpointConfigured) {
-      const body = `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`;
-      const subject = encodeURIComponent(`Inquiry from ${form.name}`);
-      const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoUrl;
-      setStatus('draft');
-      return;
-    }
-
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setStatus('loading');
+    setErrorMessage('');
+
     try {
-      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+      const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: form.name, email: form.email, message: form.message }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
       });
-      if (res.ok) {
+
+      if (response.ok) {
         setStatus('sent');
-        setForm({ name: '', email: '', message: '' });
+        setForm({ name: '', email: '', message: '', company: '' });
         fireConfetti();
-      } else {
-        setStatus('error');
+        return;
       }
-    } catch {
+
+      const data = await response.json().catch(() => ({}));
+
+      // 503 означает, что на сервере не настроен ни один канал
+      // доставки. Это не вина посетителя — предлагаем написать напрямую.
+      if (response.status === 503) {
+        setStatus('unavailable');
+        return;
+      }
+
       setStatus('error');
+      setErrorMessage(
+        data.error && data.error !== 'delivery-failed'
+          ? data.error
+          : 'Something went wrong on our side.'
+      );
+    } catch {
+      // Сеть недоступна или запрос заблокирован.
+      setStatus('error');
+      setErrorMessage('Could not reach the server. Check your connection.');
     }
   };
 
@@ -161,13 +146,22 @@ export default function Contact() {
         </Reveal>
 
         <div className={styles.twoCol}>
-          {/* Left — contact links */}
+          {/* ---------- Левая колонка: контакты и калькулятор ---------- */}
           <Reveal delay={0.1}>
             <div className={styles.cards}>
-              {contacts.map(({ Icon, label, value, href }) => (
-                <a key={label} href={href} className={styles.card} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
+              {CONTACT_CHANNELS.map(({ Icon, label, value, href, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  className={styles.card}
+                  // rel="noopener" нужен только внешним ссылкам,
+                  // открывающимся в новой вкладке.
+                  {...(external
+                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                    : {})}
+                >
                   <div className={styles.iconWrap}>
-                    <Icon />
+                    <Icon aria-hidden="true" />
                   </div>
                   <div className={styles.cardBody}>
                     <p className={styles.cardLabel}>{label}</p>
@@ -191,129 +185,74 @@ export default function Contact() {
               ))}
             </div>
 
-            <div className={styles.estimator}>
-              <div className={styles.estimatorHeader}>
-                <p className={styles.estimatorKicker}>Project Estimator</p>
-                <h3 className={styles.estimatorTitle}>Scope the first sprint</h3>
-              </div>
-
-              <div className={styles.optionGroup}>
-                <p className={styles.optionLabel}>Product</p>
-                <div className={styles.optionGrid}>
-                  {projectTypes.map((option) => (
-                    <button
-                      key={option.label}
-                      type="button"
-                      className={`${styles.optionBtn} ${
-                        estimate.type === option.label ? styles.optionActive : ''
-                      }`}
-                      onClick={() => updateEstimate('type', option.label)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.optionGroup}>
-                <p className={styles.optionLabel}>Platforms</p>
-                <div className={styles.optionGrid}>
-                  {platformOptions.map((option) => (
-                    <button
-                      key={option.label}
-                      type="button"
-                      className={`${styles.optionBtn} ${
-                        estimate.platform === option.label ? styles.optionActive : ''
-                      }`}
-                      onClick={() => updateEstimate('platform', option.label)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.optionGroup}>
-                <p className={styles.optionLabel}>Delivery</p>
-                <div className={styles.optionGrid}>
-                  {deliveryOptions.map((option) => (
-                    <button
-                      key={option.label}
-                      type="button"
-                      className={`${styles.optionBtn} ${
-                        estimate.delivery === option.label ? styles.optionActive : ''
-                      }`}
-                      onClick={() => updateEstimate('delivery', option.label)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.estimateResult}>
-                <div>
-                  <span className={styles.resultLabel}>Budget</span>
-                  <strong>{estimateSummary.budget}</strong>
-                </div>
-                <div>
-                  <span className={styles.resultLabel}>Timeline</span>
-                  <strong>{estimateSummary.timeline}</strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className={styles.briefBtn}
-                onClick={addEstimateToMessage}
+            {/*
+              Блок записи на созвон появляется, только когда задана
+              переменная NEXT_PUBLIC_BOOKING_URL (ссылка на Cal.com
+              или Calendly). Пустая заглушка была бы хуже, чем
+              её отсутствие.
+            */}
+            {BOOKING_URL && (
+              <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.bookingCard}
               >
-                Add to message
-              </button>
+                <span className={styles.bookingKicker}>Faster than email</span>
+                <strong className={styles.bookingTitle}>
+                  Book a 20-minute discovery call
+                </strong>
+                <span className={styles.bookingHint}>
+                  Pick a slot that works for you →
+                </span>
+              </a>
+            )}
 
-              <button
-                type="button"
-                className={`${styles.briefBtn} ${styles.secondaryBriefBtn}`}
-                onClick={copyEstimateBrief}
-              >
-                {copyState === 'copied'
-                  ? 'Brief copied'
-                  : copyState === 'error'
-                    ? 'Copy failed'
-                    : 'Copy brief'}
-              </button>
-            </div>
+            <Estimator onAddToMessage={addBriefToMessage} />
           </Reveal>
 
-          {/* Right — form */}
+          {/* ---------- Правая колонка: форма ---------- */}
           <Reveal delay={0.2}>
-            {status === 'sent' || status === 'draft' ? (
+            {status === 'sent' ? (
               <div className={styles.successBox}>
-                <div className={styles.successIcon}>
-                  {status === 'sent' ? '✓' : '↗'}
+                <div className={styles.successIcon} aria-hidden="true">
+                  ✓
                 </div>
-                <h3 className={styles.successTitle}>
-                  {status === 'sent' ? 'Message sent!' : 'Email draft opened'}
-                </h3>
+                <h3 className={styles.successTitle}>Message sent!</h3>
                 <p className={styles.successText}>
-                  {status === 'sent'
-                    ? "Thanks for reaching out. We'll get back to you shortly."
-                    : 'Your default mail app should now have a prefilled draft. Review it there and send when ready.'}
+                  Thanks for reaching out. We&apos;ll get back to you shortly.
                 </p>
                 <button
                   type="button"
                   className={styles.resetBtn}
                   onClick={() => setStatus('idle')}
                 >
-                  {status === 'sent' ? 'Send another' : 'Back to form'}
+                  Send another
                 </button>
               </div>
             ) : (
               <form className={styles.form} onSubmit={handleSubmit}>
-                {!isFormEndpointConfigured && (
-                  <p className={styles.infoMsg} aria-live="polite">
-                    This form opens your default email app with the project brief prefilled.
-                  </p>
-                )}
+                {/* ----------------------------------------------
+                    Honeypot — ловушка для спам-ботов
+                    ----------------------------------------------
+                    Поле спрятано от людей и помечено aria-hidden,
+                    так что скринридер его тоже пропустит. Боты,
+                    заполняющие все поля подряд, попадаются, и
+                    сервер тихо отбрасывает такую заявку.
+                    tabIndex={-1} не даёт добраться до него по Tab.
+                ---------------------------------------------- */}
+                <div className={styles.honeypot} aria-hidden="true">
+                  <label htmlFor="company">Company (leave this empty)</label>
+                  <input
+                    id="company"
+                    name="company"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.company}
+                    onChange={onChange}
+                  />
+                </div>
 
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel} htmlFor="name">
@@ -324,6 +263,7 @@ export default function Contact() {
                     name="name"
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder="John Smith"
                     className={styles.formInput}
                     value={form.name}
@@ -341,6 +281,7 @@ export default function Contact() {
                     name="email"
                     type="email"
                     required
+                    autoComplete="email"
                     placeholder="john@company.com"
                     className={styles.formInput}
                     value={form.email}
@@ -366,9 +307,26 @@ export default function Contact() {
                   />
                 </div>
 
+                {/* role="alert" — скринридер зачитает ошибку сразу,
+                    без перевода фокуса на неё. */}
                 {status === 'error' && (
-                  <p className={styles.errorMsg} aria-live="polite">
-                    Something went wrong. Please email us directly at {CONTACT_EMAIL}
+                  <p className={styles.errorMsg} role="alert">
+                    {errorMessage} You can also email us directly at{' '}
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                  </p>
+                )}
+
+                {status === 'unavailable' && (
+                  <p className={styles.errorMsg} role="alert">
+                    Our form isn&apos;t connected yet.{' '}
+                    <button
+                      type="button"
+                      className={styles.inlineBtn}
+                      onClick={openMailClient}
+                    >
+                      Open your email app
+                    </button>{' '}
+                    with this message prefilled, or write to {CONTACT_EMAIL}.
                   </p>
                 )}
 
@@ -379,12 +337,12 @@ export default function Contact() {
                 >
                   {status === 'loading' ? (
                     <>
-                      <span className={styles.spinner} />
+                      <span className={styles.spinner} aria-hidden="true" />
                       Sending...
                     </>
                   ) : (
                     <>
-                      {isFormEndpointConfigured ? 'Send Message' : 'Open Email Draft'}
+                      Send Message
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"

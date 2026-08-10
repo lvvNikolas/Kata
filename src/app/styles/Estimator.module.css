@@ -1,0 +1,264 @@
+/* ============================================================
+   Estimator.module.css — пошаговый калькулятор проекта
+   ============================================================ */
+
+.estimator {
+  margin-top: 20px;
+  padding: 26px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.header {
+  margin-bottom: 18px;
+}
+
+.kicker {
+  margin: 0 0 6px;
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+/* ---------------- Индикатор шагов ---------------- */
+
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.progressDot {
+  height: 3px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.3s ease;
+}
+
+.progressDotActive {
+  background: linear-gradient(90deg, #6366f1, #22d3ee);
+}
+
+/* Фиксированная минимальная высота: без неё панель прыгает
+   при переходе между шагами с разным числом вариантов. */
+.stepBody {
+  min-height: 188px;
+  margin-bottom: 20px;
+}
+
+/* ---------------- Варианты ---------------- */
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.optionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+  color: #94a3b8;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.optionCard strong {
+  color: #e2e8f0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.optionCard span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.optionCard:hover {
+  transform: translateY(-1px);
+  border-color: rgba(99, 102, 241, 0.28);
+}
+
+.optionActive {
+  border-color: rgba(99, 102, 241, 0.5);
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.optionActive strong {
+  color: #a5b4fc;
+}
+
+/* ---------------- Чипы функций ---------------- */
+
+.featureGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.featureChip {
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.featureChip:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  color: #e2e8f0;
+}
+
+.featureActive {
+  border-color: rgba(99, 102, 241, 0.5);
+  background: rgba(99, 102, 241, 0.14);
+  color: #a5b4fc;
+}
+
+/* ---------------- Итог ---------------- */
+
+.result {
+  display: flex;
+  gap: 24px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+}
+
+.result > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.result strong {
+  color: #f8fafc;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.resultLabel {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ---------------- Навигация ---------------- */
+
+.nav {
+  display: flex;
+  gap: 10px;
+}
+
+.navBtn {
+  flex: 1;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.navBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.navPrimary {
+  flex: 2;
+  border-color: transparent;
+  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  color: #030712;
+  font-weight: 700;
+}
+
+.navPrimary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7278f5, #3ddcf0);
+}
+
+/* ---------------- Второстепенные действия ---------------- */
+
+.secondaryActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.linkBtn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.linkBtn:hover {
+  color: #a5b4fc;
+}
+
+/* Оговорка про ориентировочность оценки — юридически важна,
+   поэтому остаётся читаемой, а не «серым по серому». */
+.disclaimer {
+  margin: 14px 0 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .estimator {
+    padding: 20px;
+  }
+
+  .stepBody {
+    min-height: 0;
+  }
+}

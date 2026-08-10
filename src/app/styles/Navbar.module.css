@@ -41,6 +41,13 @@
   padding: 0;
 }
 
+/* Правая группа: тумблер анимации + кнопка быстрых действий. */
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .commandBtn {
   display: inline-flex;
   align-items: center;
@@ -151,14 +158,26 @@
   background: #0a0f1e;
   border-left: 1px solid rgba(255, 255, 255, 0.06);
   z-index: 999;
-  transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   padding: 80px 32px 32px;
+
+  /* visibility: hidden убирает закрытую шторку из дерева
+     доступности и из поиска по странице (Ctrl+F). Задержка
+     `0s linear 0.35s` откладывает скрытие до конца выезда,
+     иначе анимация закрытия обрывалась бы мгновенно. */
+  visibility: hidden;
+  transition:
+    right 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.35s;
 }
 
 .drawerOpen {
   right: 0;
+  visibility: visible;
+  transition:
+    right 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0s;
 }
 
 .drawerLinks {
@@ -215,7 +234,9 @@
     display: none;
   }
 
-  .commandBtn {
+  /* На мобильных обе кнопки уезжают в выдвижное меню,
+     чтобы не тесниться рядом с бургером. */
+  .navActions {
     display: none;
   }
 
@@ -223,3 +244,19 @@
     display: flex;
   }
 }
+
+/* Строка с тумблером анимации внутри мобильного меню. */
+.drawerTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 0 16px;
+}
+
+.drawerToolsLabel {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+

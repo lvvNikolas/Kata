@@ -347,6 +347,58 @@
   flex-shrink: 0;
 }
 
+/* ============================================================
+   Переключатель проектов под телефоном
+   ------------------------------------------------------------
+   Позволяет посмотреть экран в цветах любого из проектов —
+   герой стал витриной портфолио, а не просто украшением.
+   ============================================================ */
+
+.showcaseSwitch {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.showcaseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.showcaseBtn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.showcaseBtnActive {
+  border-color: rgba(99, 102, 241, 0.6);
+  background: rgba(99, 102, 241, 0.16);
+}
+
+/* Название проекта для скринридера: визуально скрыто, но
+   доступно. Не display: none — иначе текст выпал бы и из
+   дерева доступности тоже. */
+.showcaseSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .floatCardPrimary,
 .floatCardSecondary,
 .floatChip {
@@ -519,6 +571,13 @@
   font-size: 12px;
   font-weight: 700;
   color: #f1f5f9;
+  /* Сюда подставляются названия проектов («Push Ups — Fitness
+     Trainer»), которые заметно длиннее прежнего «Alex 👋».
+     Обрезаем, чтобы строка не ломала макет экрана телефона. */
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pAvatar {

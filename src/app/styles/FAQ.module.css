@@ -67,6 +67,16 @@
   background: rgba(99, 102, 241, 0.03);
 }
 
+/* Кнопка вопроса обёрнута в <h3> ради правильной структуры
+   заголовков: скринридеры умеют переходить по заголовкам, и
+   раньше список вопросов был для них неразличимой стеной кнопок.
+   Обёртка не должна ничего добавлять визуально. */
+.questionHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
 .question {
   width: 100%;
   display: flex;
@@ -106,17 +116,42 @@
   color: #6366f1;
 }
 
+/* ------------------------------------------------------------
+   Раскрытие ответа
+   ------------------------------------------------------------
+   Было: max-height: 0 → 300px. Два изъяна:
+     - магическое число 300px обрезало длинные ответы на узких
+       экранах (текст просто исчезал за краем);
+     - свёрнутый ответ оставался в дереве доступности, поэтому
+       скринридер зачитывал все шесть ответов подряд.
+
+   Стало: приём с grid-template-rows 0fr → 1fr. Он анимирует
+   высоту до фактического содержимого, без магических чисел.
+   visibility: hidden убирает свёрнутый текст из дерева
+   доступности и из поиска по странице (Ctrl+F), а задержка
+   `0s linear 0.42s` откладывает это до конца анимации закрытия.
+   ------------------------------------------------------------ */
 .answer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.42s;
 }
 
 .answerOpen {
-  max-height: 300px;
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0s;
 }
 
 .answerInner {
+  /* overflow: hidden обязателен — именно он позволяет
+     нулевой строке грида обрезать содержимое вместе с padding. */
+  overflow: hidden;
   padding: 0 24px 22px;
 }
 

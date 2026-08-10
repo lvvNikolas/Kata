@@ -151,12 +151,49 @@
   opacity: 1;
 }
 
-/* Кликабельные карточки (Engineering IQ Test и др.) — cursor pointer */
+/* Кликабельные карточки — cursor pointer */
 .cardClickable {
   cursor: pointer;
 }
 
-/* Explore badge — показывается только у карточек с pageLink */
+/* ------------------------------------------------------------
+   Растянутая ссылка (stretched link)
+   ------------------------------------------------------------
+   Раньше карточка была <div onClick={router.push}> — её нельзя
+   было ни сфокусировать, ни активировать с клавиатуры.
+
+   Теперь настоящая ссылка стоит на заголовке карточки, а её
+   псевдоэлемент ::after растянут на всю карточку. Получаем:
+     - для мыши: кликается вся карточка;
+     - для клавиатуры и скринридера: одна обычная ссылка
+       с осмысленным текстом (названием проекта).
+   ------------------------------------------------------------ */
+.cardLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cardLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Ниже кнопок магазинов (z-index: 2), но выше фона карточки. */
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Кольцо фокуса рисуем на всей карточке, а не на тексте ссылки —
+   иначе с клавиатуры непонятно, что выделена именно карточка. */
+.cardLink:focus-visible::after {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 4px;
+}
+
+.cardLink:focus {
+  outline: none;
+}
+
+/* Explore badge — подсказка при наведении */
 .exploreBtn {
   position: absolute;
   bottom: 12px;
@@ -274,7 +311,12 @@
   color: #64748b;
 }
 
+/* Кнопки магазинов должны быть НАД растянутой ссылкой карточки,
+   иначе клик по «App Store» открывал бы кейс. z-index: 2 против
+   z-index: 1 у .cardLink::after — поэтому stopPropagation не нужен. */
 .storeLinks {
+  position: relative;
+  z-index: 2;
   display: flex;
   gap: 6px;
 }

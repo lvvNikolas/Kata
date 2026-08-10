@@ -1,46 +1,66 @@
 import { SITE_URL } from './siteConfig';
+import { projects } from './data/projects';
 
 // ============================================================
 // sitemap.js — Автоматическая генерация sitemap.xml
 // ============================================================
-// Next.js App Router автоматически создаёт файл /sitemap.xml
-// на основе данных которые возвращает эта функция.
+// Next App Router сам создаёт /sitemap.xml из того, что вернёт
+// эта функция.
 //
 // Зачем нужен sitemap:
-//   - Говорит Google какие страницы существуют на сайте
+//   - Говорит Google, какие страницы существуют на сайте
 //   - Ускоряет индексацию новых страниц
 //   - Помогает поисковикам понять структуру сайта
 //
-// После добавления нового домена — обнови BASE_URL
-// После добавления новых страниц — добавь их в массив
+// ВАЖНО: страницы кейсов больше не нужно добавлять сюда руками.
+// Список строится из data/projects.js — того же массива, из
+// которого генерируются сами страницы. Раньше при добавлении
+// проекта о sitemap легко было забыть, и страница месяцами
+// оставалась вне индекса.
 //
-// Проверить результат: https://kata-es4q.vercel.app/sitemap.xml
+// Проверить результат: /sitemap.xml
 // ============================================================
 
-const LAST_MODIFIED = new Date('2026-07-22');
+const LAST_MODIFIED = new Date('2026-08-10');
 
 export const dynamic = 'force-static';
 
 export default function sitemap() {
+  // Страницы кейсов — по одной на каждый проект.
+  const caseStudies = projects.map((project) => ({
+    url: `${SITE_URL}/work/${project.slug}`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+
   return [
     {
       // Главная страница — самый высокий приоритет (1.0)
       url: SITE_URL,
-      lastModified: LAST_MODIFIED,    // Дата последнего изменения
-      changeFrequency: 'monthly',     // Как часто меняется (monthly = раз в месяц)
-      priority: 1,                    // Приоритет от 0 до 1 (1 = самый важный)
+      lastModified: LAST_MODIFIED,
+      changeFrequency: 'monthly',
+      priority: 1,
     },
     {
-      // Страница политики конфиденциальности
+      // Витрина кейсов — вторая по важности после главной
+      url: `${SITE_URL}/work`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    ...caseStudies,
+    {
+      // Политика конфиденциальности
       // Обязательна для Google Play и Apple App Store
       url: `${SITE_URL}/privacy-policy`,
       lastModified: LAST_MODIFIED,
-      changeFrequency: 'yearly',      // Меняется редко
+      changeFrequency: 'yearly',
       priority: 0.5,
     },
     {
-      // Страница условий использования
-      // Обязательна для Google Play и Apple App Store
+      // Условия использования
+      // Обязательны для Google Play и Apple App Store
       url: `${SITE_URL}/terms-of-use`,
       lastModified: LAST_MODIFIED,
       changeFrequency: 'yearly',

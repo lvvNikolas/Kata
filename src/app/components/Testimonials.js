@@ -121,6 +121,24 @@ export default function Testimonials() {
         </Reveal>
       </div>
 
+      {/*
+        ВАЖНО — раскрытие про отзывы.
+        Эти карточки не являются подтверждёнными отзывами реальных
+        клиентов. Публиковать выдуманные отзывы как настоящие
+        нельзя: в США это прямо нарушает FTC Endorsement Guides
+        (16 CFR Part 255), и штрафы назначают именно за это.
+
+        Пока здесь не появятся реальные, согласованные с клиентами
+        цитаты, подпись ниже обязана оставаться на странице.
+        Когда появятся — замени данные и убери примечание.
+      */}
+      <div className={styles.container}>
+        <p className={styles.disclosure}>
+          Illustrative examples of the feedback we aim for — not verified client
+          testimonials.
+        </p>
+      </div>
+
       <div className={styles.marqueeWrapper}>
         <div className={styles.fadeLeft} />
         <div className={styles.fadeRight} />

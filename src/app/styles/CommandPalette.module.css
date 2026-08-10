@@ -84,6 +84,29 @@
   padding-right: 4px;
 }
 
+/* Группа результатов («Recent», «Actions», «Sections»…).
+   Показывается только при пустом запросе — при поиске список
+   идёт сплошным, отсортированным по релевантности. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groupTitle {
+  padding: 6px 4px 2px;
+  color: #5d6d87;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Левая часть пункта: название + подпись. */
+.itemMain {
+  min-width: 0;
+}
+
 .item {
   display: flex;
   align-items: center;
@@ -112,6 +135,10 @@
   font-size: 15px;
   font-weight: 700;
   color: #f8fafc;
+  /* Длинные вопросы из FAQ не должны ломать ширину панели. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .itemGroup {
@@ -130,6 +157,31 @@
   padding: 24px 10px 10px;
   color: #6f809b;
   text-align: center;
+}
+
+/* Подсказки клавиш в подвале палитры. */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.footer {
+  /* Подвал получает текст уведомления («Email copied»), который
+     может быть длиннее подсказок — не даём ему прыгать. */
+  min-height: 20px;
+  gap: 12px;
 }
 
 @media (max-width: 640px) {

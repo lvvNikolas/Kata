@@ -1,34 +1,34 @@
 // ============================================================
 // .well-known/apple-developer-merchantid-domain-association
 // ============================================================
-// Этот файл нужен для верификации домена в Apple Pay.
-//
-// Зачем:
-//   Если в приложении будешь принимать платежи через Apple Pay,
-//   Apple должна убедиться что ты владеешь доменом сайта.
-//   Для этого они проверяют наличие этого файла по адресу:
-//   https://твой-домен.com/.well-known/apple-developer-merchantid-domain-association
+// Файл верификации домена для Apple Pay.
 //
 // КАК НАСТРОИТЬ:
-//   1. Зайди в Apple Developer Console → Certificates → Merchant IDs
-//   2. Создай или открой свой Merchant ID
-//   3. В разделе Apple Pay on the Web → Domain Verification
-//   4. Добавь свой домен
-//   5. Скачай файл верификации который они дадут
-//   6. Скопируй содержимое файла и вставь в переменную ниже
-//      вместо 'PASTE_APPLE_MERCHANT_DOMAIN_ASSOCIATION_CONTENT_HERE'
+//   1. Apple Developer Console → Certificates → Merchant IDs
+//   2. Открой свой Merchant ID
+//   3. Apple Pay on the Web → Domain Verification
+//   4. Добавь домен и скачай файл верификации
+//   5. Содержимое файла положи в переменную окружения
+//      APPLE_MERCHANT_DOMAIN_ASSOCIATION
 //
-// ВАЖНО: Если Apple Pay не планируется — этот файл можно игнорировать.
+// Если Apple Pay не планируется — просто не задавай переменную,
+// эндпоинт будет честно отвечать 404.
+//
+// ------------------------------------------------------------
+// Как и у соседнего обработчика, здесь намеренно нет
+// `dynamic = 'force-static'`: при статическом экспорте статус 404
+// терялся, и по этому адресу отдавался 200 OK с текстом
+// «...is not configured.» — Apple такое считает валидным ответом
+// и проваливает верификацию домена с непонятной ошибкой.
+// ------------------------------------------------------------
 // ============================================================
 
-const APPLE_MERCHANT_DOMAIN_ASSOCIATION =
-  process.env.APPLE_MERCHANT_DOMAIN_ASSOCIATION?.trim() || '';
-
-export const dynamic = 'force-static';
-
-// GET handler — Apple обращается по GET запросу к этому URL
 export function GET() {
-  if (!APPLE_MERCHANT_DOMAIN_ASSOCIATION) {
+  // Читаем при запросе, а не при импорте модуля: значение можно
+  // менять в настройках Vercel без пересборки.
+  const association = process.env.APPLE_MERCHANT_DOMAIN_ASSOCIATION?.trim() || '';
+
+  if (!association) {
     return new Response('Apple merchant domain association is not configured.', {
       status: 404,
       headers: {
@@ -38,7 +38,7 @@ export function GET() {
     });
   }
 
-  return new Response(APPLE_MERCHANT_DOMAIN_ASSOCIATION, {
+  return new Response(association, {
     status: 200,
     headers: {
       // Apple ожидает plain text ответ

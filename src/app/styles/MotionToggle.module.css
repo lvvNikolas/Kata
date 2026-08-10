@@ -1,0 +1,36 @@
+/* ============================================================
+   MotionToggle — круглая кнопка «меньше анимации» в навбаре
+   ============================================================ */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d0d9e8;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.toggle:hover {
+  border-color: rgba(99, 102, 241, 0.28);
+  background: rgba(99, 102, 241, 0.1);
+  color: #f8fafc;
+}
+
+/* Активное (нажатое) состояние — анимации отключены. */
+.toggle[aria-pressed='true'] {
+  border-color: rgba(99, 102, 241, 0.45);
+  background: rgba(99, 102, 241, 0.16);
+  color: #a5b4fc;
+}

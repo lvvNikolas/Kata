@@ -1,106 +1,367 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import styles from '../styles/CommandPalette.module.css';
+import { useOverlay } from '../hooks/useOverlay';
+import { fuzzyFilter } from '../utils/fuzzy';
+import { projects } from '../data/projects';
+import { faqs } from '../data/faqs';
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_E164,
+  SOCIAL_LINKS,
+} from '../siteConfig';
 
-const commands = [
-  { id: 'about', label: 'Go to About', group: 'Sections', keywords: 'about studio values', kind: 'section', target: 'about' },
-  { id: 'services', label: 'Go to Services', group: 'Sections', keywords: 'services capabilities product design support', kind: 'section', target: 'services' },
-  { id: 'process', label: 'Go to Process', group: 'Sections', keywords: 'process workflow discovery launch', kind: 'section', target: 'process' },
-  { id: 'portfolio', label: 'Go to Portfolio', group: 'Sections', keywords: 'portfolio projects apps work', kind: 'section', target: 'portfolio' },
-  { id: 'tech-stack', label: 'Go to Tech Stack', group: 'Sections', keywords: 'tech stack tools engineering', kind: 'section', target: 'tech-stack' },
-  { id: 'faq', label: 'Go to FAQ', group: 'Sections', keywords: 'faq questions answers', kind: 'section', target: 'faq' },
-  { id: 'contact', label: 'Go to Contact', group: 'Sections', keywords: 'contact estimator brief email phone', kind: 'section', target: 'contact' },
-  { id: 'engineering-iq', label: 'Open Engineering IQ Privacy', group: 'Pages', keywords: 'engineering iq privacy policy project', kind: 'page', href: '/engineering-iq-privacy' },
-  { id: 'privacy-policy', label: 'Open Privacy Policy', group: 'Pages', keywords: 'privacy legal policy', kind: 'page', href: '/privacy-policy' },
-  { id: 'terms-of-use', label: 'Open Terms of Use', group: 'Pages', keywords: 'terms legal agreement', kind: 'page', href: '/terms-of-use' },
-  { id: 'telegram', label: 'Open Telegram', group: 'Links', keywords: 'telegram message chat', kind: 'external', href: 'https://t.me/katatech' },
-  { id: 'github', label: 'Open GitHub', group: 'Links', keywords: 'github code repositories', kind: 'external', href: 'https://github.com/katatech' },
+// ============================================================
+// CommandPalette — быстрая навигация и действия по ⌘K / Ctrl+K
+// ============================================================
+// Что было починено относительно первой версии:
+//
+//  1. Enter вообще не работал. Обработчик проверял
+//     `!isTypingTarget`, но поле ввода палитры имеет autoFocus,
+//     поэтому событие ВСЕГДА приходило из <input> и команда
+//     никогда не запускалась. Теперь Enter обрабатывается
+//     на самой панели, а не на глобальном window.
+//  2. Переходы шли через window.location.assign() — полная
+//     перезагрузка страницы. Теперь router.push(), т.е. обычная
+//     клиентская навигация без потери состояния.
+//  3. Не было ловушки фокуса, подписи для скринридера и возврата
+//     фокуса после закрытия — теперь всё это в useOverlay.
+//  4. Escape закрывал одновременно и палитру, и мобильное меню
+//     под ней. Теперь Escape видит только верхний слой.
+//  5. Наведение мышью перехватывало выделение у клавиатуры при
+//     скролле. Теперь выделение меняет только реальное движение мыши.
+//
+// Новое в этой версии:
+//  - нечёткий поиск (⌘K → «tstk» находит Tech Stack);
+//  - поиск по кейсам и по ответам из FAQ, а не только по разделам;
+//  - действия, а не только навигация: скопировать почту, позвонить,
+//    выключить анимации;
+//  - недавно использованные команды запоминаются.
+// ============================================================
+
+const RECENT_STORAGE_KEY = 'kata-recent-commands';
+const MAX_RECENT = 4;
+
+// Порядок групп в списке при пустом запросе.
+const GROUP_ORDER = ['Recent', 'Actions', 'Sections', 'Work', 'Pages', 'Answers', 'Links'];
+
+const sections = [
+  ['about', 'About', 'studio values team who we are'],
+  ['services', 'Services', 'capabilities product design support offering'],
+  ['process', 'Process', 'workflow discovery sprints launch how we work'],
+  ['portfolio', 'Portfolio', 'projects apps work case studies'],
+  ['team', 'Team', 'people staff engineers founders'],
+  ['tech-stack', 'Tech Stack', 'technology tools engineering flutter react'],
+  ['faq', 'FAQ', 'questions answers help'],
+  ['contact', 'Contact', 'estimator brief email phone hire us'],
 ];
 
-function matchesCommand(command, query) {
-  const haystack = `${command.label} ${command.group} ${command.keywords}`.toLowerCase();
-  return haystack.includes(query);
+function readRecent() {
+  try {
+    const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    // Повреждённый JSON или недоступный localStorage — просто
+    // считаем, что истории нет.
+    return [];
+  }
+}
+
+function writeRecent(ids) {
+  try {
+    window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Приватный режим — история не сохранится, палитра работает как обычно.
+  }
 }
 
 export default function CommandPalette() {
   const pathname = usePathname();
+  const router = useRouter();
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [recentIds, setRecentIds] = useState([]);
+  const [toast, setToast] = useState('');
 
-  const filteredCommands = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return commands;
-    return commands.filter((command) => matchesCommand(command, normalized));
-  }, [query]);
+  const panelRef = useRef(null);
+  const inputRef = useRef(null);
+  const itemRefs = useRef([]);
 
-  // Declared before the keyboard effect below: that effect both calls runCommand
-  // and lists it as a dependency, so it must already be initialized by then.
-  // A `const` arrow function is not hoisted, so defining it later throws
-  // "Cannot access 'runCommand' before initialization" on the first render.
-  const runCommand = useCallback((command) => {
-    setOpen(false);
+  const close = useCallback(() => setOpen(false), []);
 
-    if (command.kind === 'section') {
+  // Скролл-лок, Escape (только для верхнего слоя), focus trap
+  // и возврат фокуса на элемент, который открыл палитру.
+  useOverlay({ id: 'command-palette', open, onClose: close, ref: panelRef });
+
+  // ------------------------------------------------------------
+  // Переход к секции главной страницы
+  // ------------------------------------------------------------
+  const goToSection = useCallback(
+    (id) => {
       if (pathname === '/') {
-        document.getElementById(command.target)?.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        window.location.assign(`/#${command.target}`);
+        const target = document.getElementById(id);
+        if (!target) return;
+        const prefersReducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches;
+        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        return;
       }
-      return;
+      // Мы не на главной — уходим на неё вместе с якорем.
+      router.push(`/#${id}`);
+    },
+    [pathname, router]
+  );
+
+  // Короткое уведомление внизу палитры («Email copied» и т.п.).
+  const showToast = useCallback((message) => {
+    setToast(message);
+    window.setTimeout(() => setToast(''), 1800);
+  }, []);
+
+  // ------------------------------------------------------------
+  // Полный список команд
+  // ------------------------------------------------------------
+  const commands = useMemo(() => {
+    const list = [];
+
+    // --- Действия (не навигация) ---
+    list.push({
+      id: 'action-copy-email',
+      label: 'Copy email address',
+      group: 'Actions',
+      hint: CONTACT_EMAIL,
+      keywords: 'copy email address mail contact clipboard',
+      run: async () => {
+        try {
+          await navigator.clipboard.writeText(CONTACT_EMAIL);
+          showToast('Email copied to clipboard');
+        } catch {
+          showToast('Could not copy — clipboard blocked');
+        }
+      },
+    });
+
+    list.push({
+      id: 'action-call',
+      label: 'Call the studio',
+      group: 'Actions',
+      hint: CONTACT_PHONE_DISPLAY,
+      keywords: 'call phone dial telephone ring',
+      run: () => {
+        window.location.href = `tel:${CONTACT_PHONE_E164.replace(/[^+\d]/g, '')}`;
+      },
+    });
+
+    list.push({
+      id: 'action-toggle-motion',
+      label: 'Toggle reduced motion',
+      group: 'Actions',
+      hint: 'Accessibility',
+      keywords: 'motion animation reduce accessibility calm stop moving',
+      run: () => {
+        const root = document.documentElement;
+        const isReduced = root.getAttribute('data-motion') === 'reduced';
+        if (isReduced) {
+          root.removeAttribute('data-motion');
+          showToast('Animations enabled');
+        } else {
+          root.setAttribute('data-motion', 'reduced');
+          showToast('Animations reduced');
+        }
+        try {
+          window.localStorage.setItem('kata-motion', isReduced ? 'full' : 'reduced');
+        } catch {
+          // Не критично — настройка проживёт до конца сессии.
+        }
+      },
+    });
+
+    // --- Разделы главной страницы ---
+    sections.forEach(([id, label, keywords]) => {
+      list.push({
+        id: `section-${id}`,
+        label: `Go to ${label}`,
+        group: 'Sections',
+        keywords,
+        run: () => goToSection(id),
+      });
+    });
+
+    // --- Кейсы проектов ---
+    projects.forEach((project) => {
+      list.push({
+        id: `work-${project.slug}`,
+        label: project.name,
+        group: 'Work',
+        hint: project.category,
+        keywords: `${project.category} ${project.description} case study project ${project.stack?.join(' ') ?? ''}`,
+        run: () => router.push(`/work/${project.slug}`),
+      });
+    });
+
+    // --- Отдельные страницы ---
+    list.push(
+      {
+        id: 'page-work',
+        label: 'All case studies',
+        group: 'Pages',
+        keywords: 'work portfolio projects case studies index',
+        run: () => router.push('/work'),
+      },
+      {
+        id: 'page-privacy',
+        label: 'Privacy Policy',
+        group: 'Pages',
+        keywords: 'privacy legal policy gdpr data',
+        run: () => router.push('/privacy-policy'),
+      },
+      {
+        id: 'page-terms',
+        label: 'Terms of Use',
+        group: 'Pages',
+        keywords: 'terms legal agreement conditions',
+        run: () => router.push('/terms-of-use'),
+      },
+      {
+        id: 'page-eiq-privacy',
+        label: 'Engineering IQ — Privacy',
+        group: 'Pages',
+        keywords: 'engineering iq privacy policy app legal',
+        run: () => router.push('/engineering-iq-privacy'),
+      }
+    );
+
+    // --- Ответы из FAQ: поиск по содержимому сайта ---
+    faqs.forEach((faq) => {
+      list.push({
+        id: `faq-${faq.id}`,
+        label: faq.q,
+        group: 'Answers',
+        hint: 'FAQ',
+        keywords: faq.a,
+        run: () => goToSection('faq'),
+      });
+    });
+
+    // --- Внешние ссылки ---
+    list.push(
+      {
+        id: 'link-telegram',
+        label: 'Open Telegram',
+        group: 'Links',
+        hint: 'External',
+        keywords: 'telegram message chat dm write',
+        run: () => window.open('https://t.me/katatech', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'link-github',
+        label: 'Open GitHub',
+        group: 'Links',
+        hint: 'External',
+        keywords: 'github code repositories open source',
+        run: () => window.open(SOCIAL_LINKS.github, '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'link-linkedin',
+        label: 'Open LinkedIn',
+        group: 'Links',
+        hint: 'External',
+        keywords: 'linkedin company profile social',
+        run: () => window.open(SOCIAL_LINKS.linkedin, '_blank', 'noopener,noreferrer'),
+      }
+    );
+
+    return list;
+  }, [goToSection, router, showToast]);
+
+  // ------------------------------------------------------------
+  // Отфильтрованный и сгруппированный список
+  // ------------------------------------------------------------
+  // При пустом запросе показываем группы в фиксированном порядке
+  // (сверху — недавние). При наличии запроса группировку убираем:
+  // важнее показать самые релевантные результаты первыми.
+  // ------------------------------------------------------------
+  const { flatCommands, groups } = useMemo(() => {
+    const trimmed = query.trim();
+
+    if (trimmed) {
+      const matched = fuzzyFilter(commands, trimmed, (command) => [
+        command.label,
+        command.group,
+        command.hint,
+        command.keywords,
+      ]);
+      return { flatCommands: matched, groups: [{ title: null, items: matched }] };
     }
 
-    if (command.kind === 'page') {
-      window.location.assign(command.href);
-      return;
-    }
+    // Недавние команды — отдельная виртуальная группа сверху.
+    const recent = recentIds
+      .map((id) => commands.find((command) => command.id === id))
+      .filter(Boolean);
+    const recentSet = new Set(recent.map((command) => command.id));
 
-    window.open(command.href, '_blank', 'noopener,noreferrer');
-  }, [pathname]);
+    const byGroup = new Map();
+    commands.forEach((command) => {
+      // Команда из «недавних» не дублируется в своей обычной группе.
+      if (recentSet.has(command.id)) return;
+      if (!byGroup.has(command.group)) byGroup.set(command.group, []);
+      byGroup.get(command.group).push(command);
+    });
 
+    const result = [];
+    if (recent.length > 0) result.push({ title: 'Recent', items: recent });
+
+    GROUP_ORDER.forEach((title) => {
+      if (title === 'Recent') return;
+      const items = byGroup.get(title);
+      if (items?.length) result.push({ title, items });
+    });
+
+    return { flatCommands: result.flatMap((group) => group.items), groups: result };
+  }, [commands, query, recentIds]);
+
+  // ------------------------------------------------------------
+  // Запуск команды
+  // ------------------------------------------------------------
+  const runCommand = useCallback(
+    (command) => {
+      if (!command) return;
+
+      // Закрываем палитру до выполнения: команда может увести
+      // на другую страницу, и открытая модалка там ни к чему.
+      setOpen(false);
+
+      // Обновляем список недавних: команда встаёт первой,
+      // дубликаты убираем, храним максимум MAX_RECENT штук.
+      setRecentIds((previous) => {
+        const next = [command.id, ...previous.filter((id) => id !== command.id)].slice(
+          0,
+          MAX_RECENT
+        );
+        writeRecent(next);
+        return next;
+      });
+
+      command.run();
+    },
+    []
+  );
+
+  // Глобальный хоткей ⌘K / Ctrl+K и программное открытие из навбара.
   useEffect(() => {
     const openPalette = () => setOpen(true);
-    const onKeyDown = (event) => {
-      const isTypingTarget =
-        event.target instanceof HTMLElement &&
-        (event.target.isContentEditable ||
-          ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName));
 
+    const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setOpen((value) => !value);
-      }
-
-      if (!open) return;
-
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setSelectedIndex((value) =>
-          filteredCommands.length === 0 ? 0 : (value + 1) % filteredCommands.length
-        );
-      }
-
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setSelectedIndex((value) =>
-          filteredCommands.length === 0
-            ? 0
-            : (value - 1 + filteredCommands.length) % filteredCommands.length
-        );
-      }
-
-      if (event.key === 'Enter' && !isTypingTarget) {
-        event.preventDefault();
-        const current = filteredCommands[selectedIndex];
-        if (current) runCommand(current);
       }
     };
 
@@ -111,73 +372,193 @@ export default function CommandPalette() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('open-command-palette', openPalette);
     };
-  }, [filteredCommands, open, runCommand, selectedIndex]);
+  }, []);
 
+  // Подтягиваем историю из localStorage один раз на клиенте.
   useEffect(() => {
-    if (!open) {
-      setQuery('');
-      setSelectedIndex(0);
-      document.body.style.overflow = '';
-      return;
-    }
+    setRecentIds(readRecent());
+  }, []);
 
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
+  // Сброс состояния при открытии и фокус в поле ввода.
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    setSelectedIndex(0);
+    setToast('');
+    // autoFocus не срабатывает при повторном открытии — фокусируем вручную.
+    const id = window.requestAnimationFrame(() => inputRef.current?.focus());
+    return () => window.cancelAnimationFrame(id);
   }, [open]);
 
+  // Новый запрос — выделение возвращается на первый результат.
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
 
+  // Держим выделенный пункт в зоне видимости при навигации стрелками.
+  useEffect(() => {
+    itemRefs.current[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [selectedIndex]);
+
+  // ------------------------------------------------------------
+  // Клавиатура внутри палитры
+  // ------------------------------------------------------------
+  // Обработчик висит на панели, а не на window — поэтому Enter
+  // приходит сюда и при фокусе в поле ввода. Именно здесь была
+  // главная поломка прежней версии.
+  // ------------------------------------------------------------
+  const onPanelKeyDown = (event) => {
+    if (flatCommands.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setSelectedIndex((value) => (value + 1) % flatCommands.length);
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setSelectedIndex(
+        (value) => (value - 1 + flatCommands.length) % flatCommands.length
+      );
+      return;
+    }
+
+    if (event.key === 'Home') {
+      event.preventDefault();
+      setSelectedIndex(0);
+      return;
+    }
+
+    if (event.key === 'End') {
+      event.preventDefault();
+      setSelectedIndex(flatCommands.length - 1);
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      runCommand(flatCommands[selectedIndex]);
+    }
+  };
+
   if (!open) return null;
 
+  // Сквозной счётчик по всем группам: связывает пункты внутри
+  // групп с плоским индексом выделения.
+  let runningIndex = -1;
+
   return (
-    <div className={styles.shell} aria-modal="true" role="dialog">
+    <div className={styles.shell}>
       <button
         type="button"
         className={styles.backdrop}
         aria-label="Close command palette"
-        onClick={() => setOpen(false)}
+        tabIndex={-1}
+        onClick={close}
       />
-      <div className={styles.panel}>
+
+      <div
+        ref={panelRef}
+        className={styles.panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="command-palette-title"
+        onKeyDown={onPanelKeyDown}
+      >
         <div className={styles.head}>
-          <span className={styles.kicker}>Quick actions</span>
+          <span className={styles.kicker} id="command-palette-title">
+            Quick actions
+          </span>
           <span className={styles.hint}>ESC</span>
         </div>
+
         <input
-          autoFocus
+          ref={inputRef}
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Jump to a section, policy, or project..."
+          placeholder="Search sections, cases, answers or actions..."
           className={styles.input}
+          // Паттерн combobox: поле ввода управляет списком ниже,
+          // а aria-activedescendant сообщает скринридеру,
+          // какой пункт сейчас выделен.
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="command-palette-list"
+          aria-activedescendant={
+            flatCommands[selectedIndex]
+              ? `command-item-${flatCommands[selectedIndex].id}`
+              : undefined
+          }
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck="false"
         />
-        <div className={styles.results}>
-          {filteredCommands.length === 0 ? (
-            <div className={styles.empty}>No matches. Try “contact”, “portfolio”, or “privacy”.</div>
+
+        <div className={styles.results} id="command-palette-list" role="listbox">
+          {flatCommands.length === 0 ? (
+            <div className={styles.empty}>
+              No matches. Try “contact”, “pricing”, or “copy email”.
+            </div>
           ) : (
-            filteredCommands.map((command, index) => (
-              <button
-                key={command.id}
-                type="button"
-                className={`${styles.item} ${index === selectedIndex ? styles.itemActive : ''}`}
-                onMouseEnter={() => setSelectedIndex(index)}
-                onClick={() => runCommand(command)}
-              >
-                <span>
-                  <strong className={styles.itemLabel}>{command.label}</strong>
-                  <span className={styles.itemGroup}>{command.group}</span>
-                </span>
-                <span className={styles.itemArrow}>↗</span>
-              </button>
+            groups.map((group) => (
+              <div className={styles.group} key={group.title ?? 'results'}>
+                {group.title && (
+                  <div className={styles.groupTitle}>{group.title}</div>
+                )}
+
+                {group.items.map((command) => {
+                  runningIndex += 1;
+                  const index = runningIndex;
+                  const isActive = index === selectedIndex;
+
+                  return (
+                    <div
+                      key={command.id}
+                      id={`command-item-${command.id}`}
+                      ref={(node) => {
+                        itemRefs.current[index] = node;
+                      }}
+                      role="option"
+                      aria-selected={isActive}
+                      className={`${styles.item} ${isActive ? styles.itemActive : ''}`}
+                      // mousemove, а не mouseenter: при прокрутке
+                      // списка стрелками курсор оказывается над
+                      // случайным пунктом и раньше воровал выделение.
+                      onMouseMove={() => setSelectedIndex(index)}
+                      onClick={() => runCommand(command)}
+                    >
+                      <span className={styles.itemMain}>
+                        <strong className={styles.itemLabel}>{command.label}</strong>
+                        <span className={styles.itemGroup}>
+                          {command.hint ?? command.group}
+                        </span>
+                      </span>
+                      <span className={styles.itemArrow} aria-hidden="true">
+                        ↗
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             ))
           )}
         </div>
+
         <div className={styles.footer}>
-          <span>Use ↑ ↓ to navigate</span>
-          <span>Enter to open</span>
+          {/* aria-live: скринридер озвучит «Email copied» без смены фокуса. */}
+          <span aria-live="polite">
+            {toast || (
+              <>
+                <kbd className={styles.kbd}>↑</kbd>
+                <kbd className={styles.kbd}>↓</kbd> to navigate
+              </>
+            )}
+          </span>
+          <span>
+            <kbd className={styles.kbd}>↵</kbd> to run
+          </span>
         </div>
       </div>
     </div>

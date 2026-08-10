@@ -51,6 +51,17 @@
 }
 
 /* Marquee */
+/* Обязательное раскрытие: отзывы иллюстративные, а не реальные.
+   Намеренно приглушено, но остаётся читаемым — скрывать такую
+   подпись стилями нельзя, в этом весь её смысл. */
+.disclosure {
+  margin: -12px 0 28px;
+  color: #475569;
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+}
+
 .marqueeWrapper {
   position: relative;
   display: flex;

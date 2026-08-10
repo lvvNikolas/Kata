@@ -3,15 +3,53 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Counter from './Counter';
 import styles from '../styles/Header.module.css';
+import { projects } from '../data/projects';
 
 const PHRASES = ['happening now', 'redefining apps', 'built for you', 'changing lives'];
 
+// Для демо-экрана берём первые четыре проекта: больше не влезает
+// в ряд переключателей на мобильном.
+const SHOWCASE = projects.slice(0, 4);
+
+/** Проверяет системную настройку «меньше движения». */
+function prefersReducedMotion() {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// ============================================================
+// PhoneMockup — телефон в шапке
+// ============================================================
+// Раньше это был статичный макет фитнес-приложения: красивый,
+// но никак не связанный с работами студии.
+//
+// Теперь экран переключается между проектами: под телефоном есть
+// ряд кнопок, и содержимое перерисовывается в цветах выбранного
+// проекта. Это по-прежнему очевидная стилизация, а не подделка
+// под скриншот, — но герой перестал быть просто декорацией и
+// начал показывать портфолио.
+// ============================================================
 function PhoneMockup() {
-  const bars = [40, 65, 55, 80, 45, 90, 70];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const active = SHOWCASE[activeIndex];
+
+  // Высоты столбиков — свои для каждого проекта, чтобы
+  // переключение было заметным, но детерминированные, чтобы
+  // разметка сервера и клиента совпадала (Math.random здесь
+  // вызвал бы ошибку гидрации).
+  const barSets = [
+    [40, 65, 55, 80, 45, 90, 70],
+    [55, 35, 75, 60, 85, 50, 65],
+    [70, 80, 45, 55, 90, 40, 75],
+    [45, 70, 85, 50, 60, 75, 55],
+  ];
+  const bars = barSets[activeIndex];
+
   return (
     <div className={styles.phoneSide}>
       <div className={styles.phoneGlow} />
       <div className={styles.phoneGlow2} />
+
       <div className={styles.floatCardPrimary}>
         <span className={styles.floatCardLabel}>Launch window</span>
         <strong>10 weeks</strong>
@@ -21,10 +59,11 @@ function PhoneMockup() {
         <strong>99.98%</strong>
       </div>
       <div className={styles.floatChip}>App Store + Google Play</div>
+
       <div className={styles.phoneDevice}>
         <div className={styles.phoneNotch} />
-        <div className={styles.phoneScreen}>
-          {/* Status bar */}
+        <div className={styles.phoneScreen} style={{ '--app-accent': active.accent }}>
+          {/* Статусная строка */}
           <div className={styles.pStatusBar}>
             <span>9:41</span>
             <div className={styles.pStatusIcons}>
@@ -33,16 +72,18 @@ function PhoneMockup() {
             </div>
           </div>
 
-          {/* App header */}
+          {/* Шапка приложения */}
           <div className={styles.pAppHeader}>
             <div>
-              <div className={styles.pGreeting}>Good morning</div>
-              <div className={styles.pUsername}>Alex 👋</div>
+              <div className={styles.pGreeting}>{active.category}</div>
+              <div className={styles.pUsername}>{active.name}</div>
             </div>
-            <div className={styles.pAvatar}>A</div>
+            <div className={styles.pAvatar} style={{ background: active.gradient }}>
+              {active.icon}
+            </div>
           </div>
 
-          {/* Progress card */}
+          {/* Карточка прогресса */}
           <div className={styles.pProgressCard}>
             <div className={styles.pProgressLabel}>Today&apos;s Goal</div>
             <div className={styles.pRingWrap}>
@@ -60,7 +101,7 @@ function PhoneMockup() {
             </div>
           </div>
 
-          {/* Mini stats */}
+          {/* Мини-статистика */}
           <div className={styles.pMiniStats}>
             <div className={styles.pMiniStat}>
               <span className={styles.pMiniVal}>8,240</span>
@@ -78,29 +119,49 @@ function PhoneMockup() {
             </div>
           </div>
 
-          {/* Bar chart */}
+          {/* Диаграмма */}
           <div className={styles.pBarChart}>
-            {bars.map((h, i) => (
+            {bars.map((height, index) => (
               <div
-                key={i}
+                key={index}
                 className={styles.pBar}
-                style={{ '--bh': `${h}%`, animationDelay: `${i * 0.08 + 0.6}s` }}
+                style={{ '--bh': `${height}%`, animationDelay: `${index * 0.08 + 0.6}s` }}
               />
             ))}
           </div>
 
-          {/* Bottom nav */}
+          {/* Нижняя навигация */}
           <div className={styles.pBottomNav}>
-            {['⊞', '♡', '🏃', '👤'].map((icon, i) => (
+            {['⊞', '♡', '🏃', '👤'].map((icon, index) => (
               <div
-                key={i}
-                className={`${styles.pNavItem} ${i === 2 ? styles.pNavActive : ''}`}
+                key={index}
+                className={`${styles.pNavItem} ${index === 2 ? styles.pNavActive : ''}`}
               >
                 {icon}
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Переключатель проектов. Обычные кнопки с aria-pressed —
+          скринридер понимает, какой экран сейчас выбран. */}
+      <div className={styles.showcaseSwitch} role="group" aria-label="Preview our projects">
+        {SHOWCASE.map((project, index) => (
+          <button
+            key={project.slug}
+            type="button"
+            className={`${styles.showcaseBtn} ${
+              index === activeIndex ? styles.showcaseBtnActive : ''
+            }`}
+            aria-pressed={index === activeIndex}
+            onClick={() => setActiveIndex(index)}
+            title={project.name}
+          >
+            <span aria-hidden="true">{project.icon}</span>
+            <span className={styles.showcaseSrOnly}>{project.name}</span>
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -118,12 +179,15 @@ export default function Header() {
   const [line2, setLine2] = useState('');
   const [cursorDone, setCursorDone] = useState(false);
 
-  // Morphing phrase state
+  // Смена фраз в заголовке
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [phraseFade, setPhraseFade] = useState(true);
 
-  // Mouse parallax on orbs
+  // Параллакс орбов за курсором
   const handleMouseMove = useCallback((e) => {
+    // При «меньше движения» фон не должен ездить за мышью.
+    if (prefersReducedMotion()) return;
+
     const { clientX, clientY, currentTarget } = e;
     const { width, height } = currentTarget.getBoundingClientRect();
     const x = (clientX / width - 0.5) * 40;
@@ -142,8 +206,10 @@ export default function Header() {
     if (orb3Ref.current) orb3Ref.current.style.transform = '';
   }, []);
 
-  // Magnetic button handlers
+  // «Магнитные» кнопки
   const magnetMove = useCallback((ref) => (e) => {
+    if (prefersReducedMotion()) return;
+
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -157,9 +223,19 @@ export default function Header() {
     if (el) el.style.transform = '';
   }, []);
 
-  // Typewriter effect
+  // Эффект печатающейся машинки
   useEffect(() => {
     const LINE2 = PHRASES[0];
+
+    // При «меньше движения» показываем готовый заголовок сразу:
+    // посимвольная печать — это тоже анимация, и довольно навязчивая.
+    if (prefersReducedMotion()) {
+      setLine1(LINE1);
+      setLine2(LINE2);
+      setCursorDone(true);
+      return;
+    }
+
     let i = 0;
     let t2;
     const t1 = setInterval(() => {
@@ -180,15 +256,19 @@ export default function Header() {
         }, 60);
       }
     }, 60);
+
     return () => {
       clearInterval(t1);
       clearInterval(t2);
     };
   }, []);
 
-  // Phrase cycling after typewriter done
+  // Циклическая смена фразы после окончания печати
   useEffect(() => {
     if (!cursorDone) return;
+    // Бесконечно меняющийся текст при «меньше движения» не нужен.
+    if (prefersReducedMotion()) return;
+
     const interval = setInterval(() => {
       setPhraseFade(false);
       setTimeout(() => {
@@ -196,10 +276,17 @@ export default function Header() {
         setPhraseFade(true);
       }, 420);
     }, 3200);
+
     return () => clearInterval(interval);
   }, [cursorDone]);
 
   const displayLine2 = cursorDone ? PHRASES[phraseIdx] : line2;
+
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
 
   return (
     <header
@@ -207,34 +294,42 @@ export default function Header() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      <div ref={orb1Ref} className={styles.orb1} />
-      <div ref={orb2Ref} className={styles.orb2} />
-      <div ref={orb3Ref} className={styles.orb3} />
-      <div className={styles.grid} />
+      <div ref={orb1Ref} className={styles.orb1} aria-hidden="true" />
+      <div ref={orb2Ref} className={styles.orb2} aria-hidden="true" />
+      <div ref={orb3Ref} className={styles.orb3} aria-hidden="true" />
+      <div className={styles.grid} aria-hidden="true" />
 
       <div className={styles.innerRow}>
         <div className={styles.content}>
           <div className={styles.badge}>
-            <span className={styles.badgeDot} />
+            <span className={styles.badgeDot} aria-hidden="true" />
             Mobile App Development Studio
           </div>
 
-          <h1 className={styles.title}>
-            <span className={styles.line1}>{line1 || '\u00A0'}</span>
-            <br />
-            <span
-              className={styles.gradient}
-              style={{
-                opacity: phraseFade ? 1 : 0,
-                transition: 'opacity 0.42s ease',
-                display: 'inline-block',
-                minWidth: '260px',
-              }}
-            >
-              {displayLine2}
-            </span>
-            <span className={`${styles.cursor} ${cursorDone ? styles.cursorHide : ''}`}>
-              |
+          {/*
+            Заголовок печатается по буквам, поэтому в DOM он
+            какое-то время неполный. Скринридер получает готовый
+            текст целиком через aria-label, а анимированная часть
+            скрыта от него — иначе он зачитывал бы «C», «Ch», «Cha»…
+          */}
+          <h1 className={styles.title} aria-label={`${LINE1} ${PHRASES[0]}`}>
+            <span aria-hidden="true">
+              <span className={styles.line1}>{line1 || ' '}</span>
+              <br />
+              <span
+                className={styles.gradient}
+                style={{
+                  opacity: phraseFade ? 1 : 0,
+                  transition: 'opacity 0.42s ease',
+                  display: 'inline-block',
+                  minWidth: '260px',
+                }}
+              >
+                {displayLine2}
+              </span>
+              <span className={`${styles.cursor} ${cursorDone ? styles.cursorHide : ''}`}>
+                |
+              </span>
             </span>
           </h1>
 
@@ -251,14 +346,14 @@ export default function Header() {
               </span>
               <span className={styles.statLabel}>Active Users</span>
             </div>
-            <div className={styles.statDivider} />
+            <div className={styles.statDivider} aria-hidden="true" />
             <div className={styles.statItem}>
               <span className={styles.statNumber}>
                 <Counter end={20} suffix="K" />
               </span>
               <span className={styles.statLabel}>Daily Downloads</span>
             </div>
-            <div className={styles.statDivider} />
+            <div className={styles.statDivider} aria-hidden="true" />
             <div className={styles.statItem}>
               <span className={styles.statNumber}>
                 <Counter end={7} suffix="+" />
@@ -269,24 +364,22 @@ export default function Header() {
 
           <div className={styles.actions}>
             <button
+              type="button"
               ref={ctaPrimaryRef}
               className={styles.ctaPrimary}
               onMouseMove={magnetMove(ctaPrimaryRef)}
               onMouseLeave={magnetLeave(ctaPrimaryRef)}
-              onClick={() =>
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-              }
+              onClick={() => scrollTo('contact')}
             >
               Work with us
             </button>
             <button
+              type="button"
               ref={ctaSecondaryRef}
               className={styles.ctaSecondary}
               onMouseMove={magnetMove(ctaSecondaryRef)}
               onMouseLeave={magnetLeave(ctaSecondaryRef)}
-              onClick={() =>
-                document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
-              }
+              onClick={() => scrollTo('portfolio')}
             >
               View Projects
             </button>
@@ -294,7 +387,7 @@ export default function Header() {
 
           <div className={styles.signalRow}>
             <div className={styles.signalPill}>
-              <span className={styles.signalDot} />
+              <span className={styles.signalDot} aria-hidden="true" />
               product strategy
             </div>
             <div className={styles.signalPill}>design systems</div>
@@ -305,7 +398,7 @@ export default function Header() {
         <PhoneMockup />
       </div>
 
-      <div className={styles.scrollIndicator}>
+      <div className={styles.scrollIndicator} aria-hidden="true">
         <div className={styles.scrollLine} />
       </div>
     </header>

@@ -15,6 +15,14 @@ export default function Counter({ end, suffix = '', decimals = 0 }) {
         if (entry.isIntersecting && !started.current) {
           started.current = true;
           observer.disconnect();
+
+          // При включённом «меньше движения» показываем итоговое
+          // число сразу: бегущие цифры — тоже анимация.
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setCount(end);
+            return;
+          }
+
           const duration = 1800;
           const start = performance.now();
           const step = (now) => {
