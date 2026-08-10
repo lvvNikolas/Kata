@@ -91,11 +91,35 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 8px;
   transition: all 0.2s ease;
   letter-spacing: 0.2px;
   font-family: inherit;
+  /* После добавления пункта «Team» строка стала длиннее, и
+     «Tech Stack» переносился на вторую строку прямо в шапке. */
+  white-space: nowrap;
+}
+
+/* На средних экранах ужимаем отступы, чтобы восемь пунктов,
+   логотип и обе кнопки помещались в одну строку без переноса. */
+@media (max-width: 1180px) {
+  .navbar {
+    padding: 20px 28px;
+  }
+
+  .scrolled {
+    padding: 14px 28px;
+  }
+
+  .navLink {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+
+  .navLinks {
+    gap: 0;
+  }
 }
 
 .navLink:hover {

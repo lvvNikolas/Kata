@@ -19,6 +19,7 @@ import CursorGlow from './components/CursorGlow';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import CommandPalette from './components/CommandPalette';
+import HashScroll from './components/HashScroll';
 import {
   COMPANY_DESCRIPTION,
   COMPANY_NAME,
@@ -220,7 +221,19 @@ export default function Layout({ children }) {
           `}</style>
         </noscript>
       </head>
-      <body>
+      {/*
+        suppressHydrationWarning здесь не «затыкает баги», а решает
+        конкретную проблему: расширения браузера (Grammarly, менеджеры
+        паролей, переводчики) дописывают в <body> свои атрибуты
+        ДО того, как загрузится React. Разметка сервера и клиента
+        расходится, и в консоли появляется ошибка гидрации, которую
+        разработчик исправить не может.
+
+        Важно: атрибут действует только на сам этот элемент и НЕ
+        распространяется на детей — настоящие расхождения внутри
+        приложения по-прежнему будут видны.
+      */}
+      <body suppressHydrationWarning>
         {/* Первая цель по Tab — переход сразу к контенту */}
         <a href="#main-content" className="skipLink">
           Skip to content
@@ -232,6 +245,7 @@ export default function Layout({ children }) {
         <ScrollProgress />  {/* Полоска прогресса скролла вверху страницы */}
         <BackToTop />       {/* Кнопка "вернуться наверх" */}
         <CommandPalette />  {/* Быстрая навигация по Cmd/Ctrl+K */}
+        <HashScroll />      {/* Доводит до якоря при переходе на /#section */}
         <Navbar />          {/* Навигационное меню */}
 
         {/* children — это контент каждой конкретной страницы */}

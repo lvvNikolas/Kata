@@ -1,45 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kata — сайт студии мобильной разработки
 
-## Getting Started
+Next.js (App Router) + React. Деплой на Vercel.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-To preview the static export correctly, build it and serve the `out` directory over HTTP:
+## Запуск
 
 ```bash
-npm run export
-npm run preview:export
+npm install
+npm run dev          # http://localhost:3000
+npm run build        # продовая сборка
+npm start            # запуск собранного проекта
 ```
 
-Then open [http://127.0.0.1:8083](http://127.0.0.1:8083). Do not open `out/index.html` directly as a file, because Next static assets under `/_next/` will not load in that mode.
+> Раньше проект собирался в статический экспорт (`output: 'export'`)
+> и выкладывался на GitHub Pages. Сейчас это обычный Next-проект на
+> Vercel — почему, подробно расписано в комментарии в `next.config.mjs`.
+> Коротко: экспорт терял статус-коды у обработчиков `.well-known`
+> и не давал принимать заявки с формы на сервере.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Настройка
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Скопируй `.env.example` в `.env.local` и заполни нужное.
+Всё опционально — сайт работает и без переменных, просто часть
+возможностей будет выключена:
 
-## Learn More
+| Что не настроено | Что происходит |
+|---|---|
+| `RESEND_API_KEY` / `TELEGRAM_*` | Форма отвечает «не подключено» и предлагает написать на почту |
+| `NEXT_PUBLIC_BOOKING_URL` | Блок «Book a discovery call» не показывается |
+| `APPLE_APP_IDS` | `/.well-known/apple-app-site-association` отдаёт 404 |
 
-To learn more about Next.js, take a look at the following resources:
+## Структура
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/app/
+  data/          Контент: проекты, FAQ, команда. Правится без кода.
+  components/    UI-компоненты
+  hooks/         useOverlay — модалки: скролл-лок, Escape, focus trap
+  utils/         overlay (стек слоёв), fuzzy (поиск), confetti
+  styles/        CSS-модули
+  work/          Кейсы: /work и /work/[slug]
+  api/contact/   Приём заявок с формы
+scripts/
+  generate-icons.mjs   Генерация PNG-иконок из favicon.svg
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Где что править
 
-## Deploy on Vercel
+- **Проекты и кейсы** — `src/app/data/projects.js`.
+  Новый проект автоматически появится в портфолио, в `/work`,
+  в sitemap и в поиске по ⌘K. Руками больше нигде добавлять не нужно.
+- **Вопросы FAQ** — `src/app/data/faqs.js`. Оттуда же берётся
+  разметка FAQPage для Google.
+- **Команда** — `src/app/data/team.js`. На сайт попадают только
+  записи с `verified: true` (см. комментарий в файле).
+- **Контакты, ссылки, телефон** — `src/app/siteConfig.js`.
+- **Цены калькулятора** — константы в начале
+  `src/app/components/Estimator.js`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Иконки
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run icons   # перегенерировать PNG из public/favicon.svg
+```
+
+Нужно только если поменялся логотип. PNG обязательны: iOS не
+понимает SVG для иконки на домашнем экране, а Chrome не считает
+сайт устанавливаемым без растровых 192×192 и 512×512.
+
+## Что требует внимания перед публикацией
+
+- `src/app/data/team.js` — заглушки вместо реальных сотрудников
+  (`verified: false`), сейчас скрыты.
+- `src/app/components/Testimonials.js` — отзывы не подтверждены
+  клиентами, под блоком стоит обязательная оговорка.
+- `src/app/data/projects.js` — ссылки на магазины ведут в поиск,
+  а не на конкретные приложения; поля `results` пустые.

@@ -13,7 +13,8 @@ import styles from '../styles/Work.module.css';
 // ============================================================
 
 export const metadata = {
-  title: `Case Studies — ${COMPANY_NAME}`,
+  // Без названия компании — его добавит title.template из layout.js.
+  title: 'Case Studies',
   description:
     'Mobile products we designed and shipped: health, education and utility apps for iOS and Android.',
   alternates: {

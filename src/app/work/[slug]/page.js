@@ -39,7 +39,10 @@ export async function generateMetadata({ params }) {
     return { title: 'Case study not found' };
   }
 
-  const title = `${project.name} — Case Study | ${COMPANY_NAME}`;
+  // Имя компании сюда не добавляем: его подставляет шаблон
+  // title.template из layout.js («%s | Kata»). Иначе в заголовке
+  // вкладки получалось «… | Kata | Kata».
+  const title = `${project.name} — Case Study`;
 
   return {
     title,
@@ -48,14 +51,16 @@ export async function generateMetadata({ params }) {
       canonical: `/work/${project.slug}`,
     },
     openGraph: {
-      title,
+      // В соцсетях шаблон не применяется, поэтому название
+      // компании дописываем здесь явно.
+      title: `${title} | ${COMPANY_NAME}`,
       description: project.overview,
       url: `${SITE_URL}/work/${project.slug}`,
       type: 'article',
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | ${COMPANY_NAME}`,
       description: project.overview,
     },
   };
