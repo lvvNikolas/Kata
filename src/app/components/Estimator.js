@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { trackEvent } from './Analytics';
 import styles from '../styles/Estimator.module.css';
 
 // ============================================================
@@ -190,6 +191,7 @@ export default function Estimator({ onAddToMessage }) {
     try {
       await navigator.clipboard.writeText(brief());
       setCopyState('copied');
+      trackEvent('brief_copied', { product: productId, platform: platformId });
     } catch {
       // Буфер обмена недоступен без HTTPS или при запрете в браузере.
       setCopyState('error');
@@ -214,6 +216,8 @@ export default function Estimator({ onAddToMessage }) {
 
     // Освобождаем память: без revoke объект живёт до перезагрузки.
     URL.revokeObjectURL(url);
+
+    trackEvent('brief_downloaded', { product: productId, platform: platformId });
   };
 
   const isLastStep = stepIndex === STEPS.length - 1;
@@ -349,7 +353,16 @@ export default function Estimator({ onAddToMessage }) {
           <button
             type="button"
             className={`${styles.navBtn} ${styles.navPrimary}`}
-            onClick={() => onAddToMessage(brief())}
+            onClick={() => {
+              onAddToMessage(brief());
+              // Сигнал, что человек дошёл до конца калькулятора —
+              // самый качественный лид перед отправкой формы.
+              trackEvent('brief_added_to_message', {
+                product: productId,
+                platform: platformId,
+                features: featureIds.length,
+              });
+            }}
           >
             Add brief to message
           </button>

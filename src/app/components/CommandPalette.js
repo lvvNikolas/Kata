@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import styles from '../styles/CommandPalette.module.css';
 import { useOverlay } from '../hooks/useOverlay';
+import { trackEvent } from './Analytics';
 import { fuzzyFilter } from '../utils/fuzzy';
 import { projects } from '../data/projects';
 import { faqs } from '../data/faqs';
@@ -347,6 +348,10 @@ export default function CommandPalette() {
         writeRecent(next);
         return next;
       });
+
+      // Какими командами пользуются — прямая подсказка, чего людям
+      // не хватает в обычной навигации.
+      trackEvent('command_run', { command: command.id, group: command.group });
 
       command.run();
     },

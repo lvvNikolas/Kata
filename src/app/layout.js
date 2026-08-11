@@ -20,6 +20,7 @@ import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import CommandPalette from './components/CommandPalette';
 import HashScroll from './components/HashScroll';
+import Analytics from './components/Analytics';
 import {
   COMPANY_DESCRIPTION,
   COMPANY_NAME,
@@ -268,6 +269,7 @@ export default function Layout({ children }) {
         <BackToTop />       {/* Кнопка "вернуться наверх" */}
         <CommandPalette />  {/* Быстрая навигация по Cmd/Ctrl+K */}
         <HashScroll />      {/* Доводит до якоря при переходе на /#section */}
+        <Analytics />       {/* Vercel Web Analytics + Speed Insights */}
         <Navbar />          {/* Навигационное меню */}
 
         {/* children — это контент каждой конкретной страницы */}

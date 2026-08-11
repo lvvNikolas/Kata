@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FaEnvelope, FaPhone, FaTelegramPlane } from 'react-icons/fa';
 import Reveal from './Reveal';
 import Estimator from './Estimator';
+import { trackEvent } from './Analytics';
 import { fireConfetti } from '../utils/confetti';
 import styles from '../styles/Contact.module.css';
 import {
@@ -104,6 +105,13 @@ export default function Contact() {
         setStatus('sent');
         setForm({ name: '', email: '', message: '', company: '' });
         fireConfetti();
+        // Главная конверсия сайта. Без этого события невозможно
+        // понять, сколько посетителей вообще доходит до заявки.
+        trackEvent('contact_submitted', {
+          // Признак, что человек пользовался калькулятором:
+          // бриф заметно длиннее обычного текста.
+          hasBrief: form.message.includes('PROJECT BRIEF'),
+        });
         return;
       }
 
