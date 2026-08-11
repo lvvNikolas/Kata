@@ -23,12 +23,19 @@ export default function Navbar() {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  // Хранится то, что реально увидел наблюдатель; отображаемое
+  // значение вычисляется ниже. Раньше при уходе с главной
+  // состояние сбрасывалось прямо в эффекте — лишний рендер и
+  // замечание правила react-hooks/set-state-in-effect.
+  const [observedSection, setObservedSection] = useState('');
   const drawerRef = useRef(null);
 
   // Секции существуют только на главной. На /privacy-policy и
   // других страницах их нет — навигация должна работать иначе.
   const isHome = pathname === '/';
+
+  // Вне главной подсвечивать нечего: секций там просто нет.
+  const activeSection = isHome ? observedSection : '';
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -62,10 +69,7 @@ export default function Navbar() {
   // наблюдателю достаточно точек для пересчёта.
   // ------------------------------------------------------------
   useEffect(() => {
-    if (!isHome) {
-      setActiveSection('');
-      return;
-    }
+    if (!isHome) return;
 
     const sections = navItems
       .map(([id]) => document.getElementById(id))
@@ -91,7 +95,7 @@ export default function Navbar() {
         });
 
         // Пустую строку не ставим — иначе подсветка мигает между секциями.
-        if (bestId) setActiveSection(bestId);
+        if (bestId) setObservedSection(bestId);
       },
       {
         threshold: [0, 0.15, 0.3, 0.5, 0.75, 1],

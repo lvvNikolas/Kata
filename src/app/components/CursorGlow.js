@@ -1,18 +1,28 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from '../styles/CursorGlow.module.css';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+
+// ============================================================
+// CursorGlow — мягкое свечение, следующее за курсором
+// ============================================================
+// Показывается только там, где есть точный указатель: на тач-
+// экранах курсора нет, и эффект был бы бессмысленным грузом.
+//
+// Раньше проверка жила в useState + useEffect и вызывала лишний
+// каскад рендеров, а также не реагировала, если к планшету
+// подключили мышь. Теперь это useSyncExternalStore внутри
+// useMediaQuery — значение всегда актуально.
+// ============================================================
 
 export default function CursorGlow() {
   const glowRef = useRef(null);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    setIsDesktop(window.matchMedia('(pointer: fine)').matches);
-  }, []);
+  const isDesktop = useMediaQuery('(pointer: fine)');
 
   useEffect(() => {
     if (!isDesktop) return;
+
     const el = glowRef.current;
     if (!el) return;
 
@@ -22,11 +32,14 @@ export default function CursorGlow() {
     let targetX = -300;
     let targetY = -300;
 
-    const onMove = (e) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
+    const onMove = (event) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
     };
 
+    // Свечение догоняет курсор с задержкой: каждый кадр смещаемся
+    // на 8% оставшегося расстояния. Получается плавный «шлейф»
+    // без хранения истории позиций.
     const animate = () => {
       currentX += (targetX - currentX) * 0.08;
       currentY += (targetY - currentY) * 0.08;
@@ -36,6 +49,7 @@ export default function CursorGlow() {
 
     window.addEventListener('mousemove', onMove);
     raf = requestAnimationFrame(animate);
+
     return () => {
       window.removeEventListener('mousemove', onMove);
       cancelAnimationFrame(raf);
@@ -44,5 +58,5 @@ export default function CursorGlow() {
 
   if (!isDesktop) return null;
 
-  return <div ref={glowRef} className={styles.glow} />;
+  return <div ref={glowRef} className={styles.glow} aria-hidden="true" />;
 }

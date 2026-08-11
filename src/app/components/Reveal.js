@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 
 // ============================================================
 // Reveal — плавное появление блока при попадании во вьюпорт
 // ============================================================
-// ПОЧЕМУ НЕ ЧЕРЕЗ `mounted`-флаг (как было раньше):
+// ПОЧЕМУ НЕ ЧЕРЕЗ `mounted`-флаг (как было в первой версии):
 //
-// Старая версия на первом рендере не выдавала никаких стилей,
-// а после useEffect ставила opacity: 0. Получалась така
-// последовательность кадров:
+// Тогда на первом рендере стилей не было вовсе, а после
+// useEffect ставился opacity: 0. Получалась последовательность:
 //
 //   кадр 1: контент ВИДЕН (стилей нет)
 //   кадр 2: контент СКРЫТ (setMounted → opacity: 0)
@@ -22,6 +22,10 @@ import { useEffect, useRef, useState } from 'react';
 // клиенте — рассинхрона гидрации нет, и лишнего кадра тоже.
 // Для случая «JS отключён» в layout.js есть <noscript>-стиль,
 // который принудительно показывает все .revealRoot.
+//
+// Видимость ВЫЧИСЛЯЕТСЯ, а не хранится отдельным состоянием для
+// каждого случая: при «меньше движения» блок виден сразу, без
+// setState внутри эффекта и без лишнего перерисовывания.
 // ============================================================
 
 export default function Reveal({
@@ -32,35 +36,23 @@ export default function Reveal({
   style = {},
 }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const [intersected, setIntersected] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  // Просили меньше движения — показываем сразу, ничего не анимируя.
+  const visible = prefersReducedMotion || intersected;
 
   useEffect(() => {
+    // Наблюдатель не нужен: блок и так уже показан.
+    if (prefersReducedMotion) return;
+
     const el = ref.current;
     if (!el) return;
-
-    // Если пользователь просил меньше анимации — показываем сразу,
-    // без наблюдателя и без перехода.
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (prefersReducedMotion) {
-      setVisible(true);
-      return;
-    }
-
-    // IntersectionObserver может не успеть отработать до первого
-    // кадра, поэтому дополнительно проверяем позицию сразу:
-    // элемент уже во вьюпорте — показываем без ожидания.
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
-      setVisible(true);
-      return;
-    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
+          setIntersected(true);
           observer.disconnect();
         }
       },
@@ -69,7 +61,7 @@ export default function Reveal({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <Tag
@@ -80,7 +72,9 @@ export default function Reveal({
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(28px)',
-        transition: `opacity 0.75s ease ${delay}s, transform 0.75s ease ${delay}s`,
+        transition: prefersReducedMotion
+          ? 'none'
+          : `opacity 0.75s ease ${delay}s, transform 0.75s ease ${delay}s`,
         ...style,
       }}
     >

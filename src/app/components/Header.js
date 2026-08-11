@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Counter from './Counter';
 import styles from '../styles/Header.module.css';
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { projects } from '../data/projects';
 
 const PHRASES = ['happening now', 'redefining apps', 'built for you', 'changing lives'];
@@ -10,12 +11,6 @@ const PHRASES = ['happening now', 'redefining apps', 'built for you', 'changing 
 // Для демо-экрана берём первые четыре проекта: больше не влезает
 // в ряд переключателей на мобильном.
 const SHOWCASE = projects.slice(0, 4);
-
-/** Проверяет системную настройку «меньше движения». */
-function prefersReducedMotion() {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 // ============================================================
 // PhoneMockup — телефон в шапке
@@ -171,8 +166,8 @@ export default function Header() {
   const orb1Ref = useRef(null);
   const orb2Ref = useRef(null);
   const orb3Ref = useRef(null);
-  const ctaPrimaryRef = useRef(null);
-  const ctaSecondaryRef = useRef(null);
+
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const LINE1 = 'Change is';
   const [line1, setLine1] = useState('');
@@ -186,7 +181,7 @@ export default function Header() {
   // Параллакс орбов за курсором
   const handleMouseMove = useCallback((e) => {
     // При «меньше движения» фон не должен ездить за мышью.
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion) return;
 
     const { clientX, clientY, currentTarget } = e;
     const { width, height } = currentTarget.getBoundingClientRect();
@@ -198,7 +193,7 @@ export default function Header() {
       orb2Ref.current.style.transform = `translate(${-x * 0.5}px, ${-y * 0.5}px)`;
     if (orb3Ref.current)
       orb3Ref.current.style.transform = `translate(${x * 0.3}px, ${y * 0.9}px)`;
-  }, []);
+  }, [prefersReducedMotion]);
 
   const handleMouseLeave = useCallback(() => {
     if (orb1Ref.current) orb1Ref.current.style.transform = '';
@@ -206,36 +201,48 @@ export default function Header() {
     if (orb3Ref.current) orb3Ref.current.style.transform = '';
   }, []);
 
-  // «Магнитные» кнопки
-  const magnetMove = useCallback((ref) => (e) => {
-    if (prefersReducedMotion()) return;
+  // ------------------------------------------------------------
+  // «Магнитные» кнопки: слегка тянутся за курсором
+  // ------------------------------------------------------------
+  // Раньше каждая кнопка держала свой ref, а обработчик получал
+  // его аргументом: onMouseMove={magnetMove(ctaPrimaryRef)}.
+  // Так ref передавался во время рендера — на это ругается
+  // правило react-hooks/refs, и рефы здесь вообще не нужны:
+  // событие само знает, на каком элементе произошло, через
+  // currentTarget. Заодно ушли два ref и две фабрики функций,
+  // создававшиеся заново на каждый рендер.
+  // ------------------------------------------------------------
+  const magnetMove = useCallback(
+    (event) => {
+      if (prefersReducedMotion) return;
 
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width - 0.5) * 22;
-    const y = ((e.clientY - r.top) / r.height - 0.5) * 14;
-    el.style.transform = `translate(${x}px, ${y}px) translateY(-2px)`;
+      const el = event.currentTarget;
+      const rect = el.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width - 0.5) * 22;
+      const y = ((event.clientY - rect.top) / rect.height - 0.5) * 14;
+      el.style.transform = `translate(${x}px, ${y}px) translateY(-2px)`;
+    },
+    [prefersReducedMotion]
+  );
+
+  const magnetLeave = useCallback((event) => {
+    event.currentTarget.style.transform = '';
   }, []);
 
-  const magnetLeave = useCallback((ref) => () => {
-    const el = ref.current;
-    if (el) el.style.transform = '';
-  }, []);
-
+  // ------------------------------------------------------------
   // Эффект печатающейся машинки
+  // ------------------------------------------------------------
+  // При «меньше движения» заголовок не печатается, а сразу
+  // показывается целиком. Раньше это делалось записью в состояние
+  // прямо из эффекта — лишний каскад рендеров и замечание правила
+  // react-hooks/set-state-in-effect. Теперь готовый текст просто
+  // ВЫЧИСЛЯЕТСЯ при отрисовке (см. displayLine1/displayLine2 ниже),
+  // а сам эффект в этом режиме не запускается вовсе.
+  // ------------------------------------------------------------
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
     const LINE2 = PHRASES[0];
-
-    // При «меньше движения» показываем готовый заголовок сразу:
-    // посимвольная печать — это тоже анимация, и довольно навязчивая.
-    if (prefersReducedMotion()) {
-      setLine1(LINE1);
-      setLine2(LINE2);
-      setCursorDone(true);
-      return;
-    }
-
     let i = 0;
     let t2;
     const t1 = setInterval(() => {
@@ -261,13 +268,13 @@ export default function Header() {
       clearInterval(t1);
       clearInterval(t2);
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   // Циклическая смена фразы после окончания печати
   useEffect(() => {
     if (!cursorDone) return;
     // Бесконечно меняющийся текст при «меньше движения» не нужен.
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion) return;
 
     const interval = setInterval(() => {
       setPhraseFade(false);
@@ -278,13 +285,21 @@ export default function Header() {
     }, 3200);
 
     return () => clearInterval(interval);
-  }, [cursorDone]);
+  }, [cursorDone, prefersReducedMotion]);
 
-  const displayLine2 = cursorDone ? PHRASES[phraseIdx] : line2;
+  // При «меньше движения» показываем финальный текст сразу,
+  // не дожидаясь анимации печати.
+  const displayLine1 = prefersReducedMotion ? LINE1 : line1;
+  const displayLine2 = prefersReducedMotion
+    ? PHRASES[0]
+    : cursorDone
+      ? PHRASES[phraseIdx]
+      : line2;
+  const cursorHidden = prefersReducedMotion || cursorDone;
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
     });
   };
 
@@ -314,7 +329,7 @@ export default function Header() {
           */}
           <h1 className={styles.title} aria-label={`${LINE1} ${PHRASES[0]}`}>
             <span aria-hidden="true">
-              <span className={styles.line1}>{line1 || ' '}</span>
+              <span className={styles.line1}>{displayLine1 || ' '}</span>
               <br />
               <span
                 className={styles.gradient}
@@ -327,7 +342,7 @@ export default function Header() {
               >
                 {displayLine2}
               </span>
-              <span className={`${styles.cursor} ${cursorDone ? styles.cursorHide : ''}`}>
+              <span className={`${styles.cursor} ${cursorHidden ? styles.cursorHide : ''}`}>
                 |
               </span>
             </span>
@@ -365,20 +380,18 @@ export default function Header() {
           <div className={styles.actions}>
             <button
               type="button"
-              ref={ctaPrimaryRef}
               className={styles.ctaPrimary}
-              onMouseMove={magnetMove(ctaPrimaryRef)}
-              onMouseLeave={magnetLeave(ctaPrimaryRef)}
+              onMouseMove={magnetMove}
+              onMouseLeave={magnetLeave}
               onClick={() => scrollTo('contact')}
             >
               Work with us
             </button>
             <button
               type="button"
-              ref={ctaSecondaryRef}
               className={styles.ctaSecondary}
-              onMouseMove={magnetMove(ctaSecondaryRef)}
-              onMouseLeave={magnetLeave(ctaSecondaryRef)}
+              onMouseMove={magnetMove}
+              onMouseLeave={magnetLeave}
               onClick={() => scrollTo('portfolio')}
             >
               View Projects

@@ -95,6 +95,24 @@ export default function CommandPalette() {
 
   const close = useCallback(() => setOpen(false), []);
 
+  // ------------------------------------------------------------
+  // Открытие палитры
+  // ------------------------------------------------------------
+  // Весь сброс состояния собран здесь, а не в эффекте на [open].
+  // Так понятнее (одно место вместо двух) и нет лишнего каскада
+  // рендеров: раньше палитра открывалась, а следом отдельным
+  // рендером сбрасывала запрос, выделение и уведомление.
+  // Заодно тут же перечитывается история из localStorage — она
+  // могла измениться в другой вкладке.
+  // ------------------------------------------------------------
+  const openPalette = useCallback(() => {
+    setQuery('');
+    setSelectedIndex(0);
+    setToast('');
+    setRecentIds(readRecent());
+    setOpen(true);
+  }, []);
+
   // Скролл-лок, Escape (только для верхнего слоя), focus trap
   // и возврат фокуса на элемент, который открыл палитру.
   useOverlay({ id: 'command-palette', open, onClose: close, ref: panelRef });
@@ -155,7 +173,10 @@ export default function CommandPalette() {
       hint: CONTACT_PHONE_DISPLAY,
       keywords: 'call phone dial telephone ring',
       run: () => {
-        window.location.href = `tel:${CONTACT_PHONE_E164.replace(/[^+\d]/g, '')}`;
+        // assign() вместо присваивания location.href: правило
+        // react-hooks/immutability запрещает мутировать внешние
+        // объекты внутри useMemo, а вызов метода ему не мешает.
+        window.location.assign(`tel:${CONTACT_PHONE_E164.replace(/[^+\d]/g, '')}`);
       },
     });
 
@@ -360,44 +381,37 @@ export default function CommandPalette() {
 
   // Глобальный хоткей ⌘K / Ctrl+K и программное открытие из навбара.
   useEffect(() => {
-    const openPalette = () => setOpen(true);
+    const onOpenEvent = () => openPalette();
 
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setOpen((value) => !value);
+        // Читаем актуальное состояние через функцию обновления,
+        // чтобы не пересоздавать обработчик на каждое открытие.
+        setOpen((value) => {
+          if (value) return false;
+          openPalette();
+          return true;
+        });
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('open-command-palette', openPalette);
+    window.addEventListener('open-command-palette', onOpenEvent);
 
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('open-command-palette', openPalette);
+      window.removeEventListener('open-command-palette', onOpenEvent);
     };
-  }, []);
+  }, [openPalette]);
 
-  // Подтягиваем историю из localStorage один раз на клиенте.
-  useEffect(() => {
-    setRecentIds(readRecent());
-  }, []);
-
-  // Сброс состояния при открытии и фокус в поле ввода.
+  // Фокус в поле ввода при открытии: autoFocus срабатывает только
+  // при первом монтировании, а панель монтируется заново каждый раз.
   useEffect(() => {
     if (!open) return;
-    setQuery('');
-    setSelectedIndex(0);
-    setToast('');
-    // autoFocus не срабатывает при повторном открытии — фокусируем вручную.
     const id = window.requestAnimationFrame(() => inputRef.current?.focus());
     return () => window.cancelAnimationFrame(id);
   }, [open]);
-
-  // Новый запрос — выделение возвращается на первый результат.
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
 
   // Держим выделенный пункт в зоне видимости при навигации стрелками.
   useEffect(() => {
@@ -481,7 +495,13 @@ export default function CommandPalette() {
           ref={inputRef}
           type="text"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            // Новый запрос — выделение возвращается на первый
+            // результат. Делаем это здесь, а не в эффекте на
+            // [query]: событие ввода и есть причина сброса.
+            setSelectedIndex(0);
+          }}
           placeholder="Search sections, cases, answers or actions..."
           className={styles.input}
           // Паттерн combobox: поле ввода управляет списком ниже,

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import styles from '../styles/MotionToggle.module.css';
+import { useHtmlAttribute } from '../hooks/useHtmlAttribute';
 
 // ============================================================
 // ThemeToggle — переключатель светлой и тёмной темы
@@ -15,6 +15,9 @@ import styles from '../styles/MotionToggle.module.css';
 // скриптом из layout.js ДО первой отрисовки. Если выбора нет,
 // берётся системная настройка prefers-color-scheme.
 //
+// Как и в MotionToggle, состояние не дублируется в useState:
+// атрибут на <html> — единственный источник правды.
+//
 // Стили переиспользуются из MotionToggle — кнопки одинаковые
 // по форме и стоят рядом в навбаре.
 // ============================================================
@@ -22,31 +25,14 @@ import styles from '../styles/MotionToggle.module.css';
 export const THEME_STORAGE_KEY = 'kata-theme';
 
 export default function ThemeToggle() {
-  // Стартуем с 'dark', чтобы разметка сервера и клиента совпала.
-  // Настоящее значение читаем после монтирования.
-  const [theme, setTheme] = useState('dark');
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    // Источник правды — атрибут на <html>: его уже выставил
-    // инлайн-скрипт с учётом localStorage и системной темы.
-    setTheme(
-      document.documentElement.getAttribute('data-theme') === 'light'
-        ? 'light'
-        : 'dark'
-    );
-  }, []);
+  // 'dark' по умолчанию: до гидрации атрибута ещё нет, а тёмная
+  // тема — исходное оформление сайта.
+  const theme = useHtmlAttribute('data-theme', 'dark');
+  const isLight = theme === 'light';
 
   const toggle = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-
-    if (next === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
+    const next = isLight ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
 
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
@@ -55,14 +41,12 @@ export default function ThemeToggle() {
     }
   };
 
-  const isLight = theme === 'light';
-
   return (
     <button
       type="button"
       className={styles.toggle}
       onClick={toggle}
-      aria-pressed={mounted ? isLight : undefined}
+      aria-pressed={isLight}
       aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
       title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
     >

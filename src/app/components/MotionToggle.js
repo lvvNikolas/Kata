@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import styles from '../styles/MotionToggle.module.css';
+import { useHtmlAttribute } from '../hooks/useHtmlAttribute';
 
 // ============================================================
 // MotionToggle — тумблер «меньше анимации»
@@ -14,30 +14,21 @@ import styles from '../styles/MotionToggle.module.css';
 // Тумблер выставляет на <html> атрибут data-motion="reduced",
 // который в globals.css гасит все анимации и переходы.
 // Выбор сохраняется в localStorage и применяется до первой
-// отрисовки скриптом из layout.js (чтобы не было вспышки анимации).
+// отрисовки скриптом из layout.js (чтобы не было вспышки движения).
+//
+// Состояние НЕ дублируется в useState: атрибут на <html> и есть
+// источник правды. Благодаря этому кнопка правильно отражает и
+// те переключения, что сделаны из палитры ⌘K.
 // ============================================================
 
 export const MOTION_STORAGE_KEY = 'kata-motion';
 
 export default function MotionToggle() {
-  // Стартуем всегда с false, чтобы разметка сервера и клиента
-  // совпала. Реальное значение подхватываем в useEffect.
-  const [reduced, setReduced] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    // Источник правды — атрибут на <html>: его уже проставил
-    // инлайн-скрипт в layout.js, учитывая и localStorage,
-    // и системную настройку.
-    setReduced(
-      document.documentElement.getAttribute('data-motion') === 'reduced'
-    );
-  }, []);
+  const motion = useHtmlAttribute('data-motion');
+  const reduced = motion === 'reduced';
 
   const toggle = () => {
     const next = !reduced;
-    setReduced(next);
 
     if (next) {
       document.documentElement.setAttribute('data-motion', 'reduced');
@@ -58,8 +49,7 @@ export default function MotionToggle() {
       type="button"
       className={styles.toggle}
       onClick={toggle}
-      // До гидрации не знаем реального состояния — не врём скринридеру.
-      aria-pressed={mounted ? reduced : undefined}
+      aria-pressed={reduced}
       aria-label={reduced ? 'Enable animations' : 'Reduce animations'}
       title={reduced ? 'Enable animations' : 'Reduce animations'}
     >

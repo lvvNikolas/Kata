@@ -59,7 +59,20 @@ export default function Loader() {
       // Не критично: заставка просто покажется ещё раз.
     }
 
-    setPhase('visible');
+    // ----------------------------------------------------------
+    // Показ откладывается на один кадр
+    // ----------------------------------------------------------
+    // Показывать заставку или нет — известно только в браузере:
+    // решение зависит от sessionStorage и системной настройки
+    // движения, а на сервере ни того, ни другого нет. Значит,
+    // состояние в любом случае меняется после монтирования.
+    //
+    // requestAnimationFrame переносит это на следующий кадр, а не
+    // выполняет синхронно в теле эффекта: React не делает лишний
+    // каскадный рендер прямо во время коммита. На это же указывает
+    // правило react-hooks/set-state-in-effect.
+    // ----------------------------------------------------------
+    const showFrame = window.requestAnimationFrame(() => setPhase('visible'));
 
     const startedAt = Date.now();
     let fadeTimer;
@@ -89,6 +102,7 @@ export default function Loader() {
     const safetyTimer = window.setTimeout(dismiss, MAX_VISIBLE_MS);
 
     return () => {
+      window.cancelAnimationFrame(showFrame);
       window.removeEventListener('load', dismiss);
       window.clearTimeout(safetyTimer);
       window.clearTimeout(fadeTimer);
