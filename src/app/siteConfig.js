@@ -27,7 +27,8 @@ export const SITE_URL = trimTrailingSlash(
 export const OG_IMAGE_URL = `${SITE_URL}/opengraph-image`;
 
 export const CONTACT_EMAIL = 'lvvkatatech@gmail.com';
-export const ENGINEERING_IQ_CONTACT_EMAIL = 'lvniki26@gmail.com';
+// Контакт из политики конфиденциальности EngineerIQ (App Store)
+export const ENGINEERING_IQ_CONTACT_EMAIL = 'lvvniko7@gmail.com';
 
 // Телефон хранится в двух видах: E.164 — для разметки Schema.org
 // и ссылок tel:, человекочитаемый — для показа на странице.
