@@ -31,7 +31,7 @@
 // конкретного проекта, рядом с кейсом, к которому они относятся.
 // ============================================================
 
-import { projects, type Platform } from './projects';
+import { projects, type Platform, type Project } from './projects';
 
 /** Все четырёхзначные годы из строки `year` одного проекта. */
 function yearsOf(year: string): number[] {
@@ -67,13 +67,29 @@ export const FIRST_YEAR = earliestYear();
 export const YEARS_BUILDING = new Date().getFullYear() - FIRST_YEAR;
 
 /**
+ * Сколько приложений стоит за одной записью портфолио.
+ *
+ * Два исключения из «одна запись = одно приложение»:
+ * запись-семейство («10+ Android Utility Apps») помечена полем
+ * appCount, а проект, кейс которого уже опубликован, а само
+ * приложение ещё нет, не считается выпущенным вовсе.
+ *
+ * Выделено в функцию, потому что это же правило нужно и в общей
+ * цифре, и в разбивке по направлениям: разойдись они — суммы по
+ * направлениям перестанут сходиться с итогом.
+ */
+const shippedApps = (project: Project): number =>
+  project.unreleased ? 0 : project.appCount ?? 1;
+
+/**
  * Сколько приложений выпущено.
  *
  * Не длина массива: запись «10+ Android Utility Apps» стоит за
- * десятком приложений в сторе и помечена полем appCount.
+ * десятком приложений в сторе, а непубликованные проекты сюда не
+ * попадают — цифра показывается на главной как результат студии.
  */
 export const APPS_SHIPPED = projects.reduce(
-  (total, project) => total + (project.appCount ?? 1),
+  (total, project) => total + shippedApps(project),
   0
 );
 
@@ -131,7 +147,7 @@ export const CATEGORY_BREAKDOWN: CategoryBreakdown[] = CATEGORIES.map((category)
 
   return {
     category,
-    apps: inCategory.reduce((total, project) => total + (project.appCount ?? 1), 0),
+    apps: inCategory.reduce((total, project) => total + shippedApps(project), 0),
     caseStudies: inCategory.length,
     platforms: Array.from(new Set(inCategory.flatMap((project) => project.platforms))),
     // Если направление велось один год, диапазон не рисуем.

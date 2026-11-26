@@ -4,37 +4,31 @@
 // Страница «Deleting your data» для приложения «Old School
 // Repbook». Нужна в двух местах:
 //
+//   - App Store Connect: Apple требует, чтобы удаление аккаунта
+//     запускалось ИЗ приложения, и проверяет указанный путь.
+//     В анкете указывается Настройки → Аккаунт → Удалить аккаунт;
+//     эта страница описывает тот же путь словами, и на неё
+//     ссылается политика конфиденциальности.
 //   - Google Play Console → App content → Data deletion:
-//     с июля 2023 это обязательное поле. Без публичного URL,
-//     объясняющего, как удалить данные, приложение не проходит
-//     проверку содержимого.
-//   - App Store Connect: Apple требует способ удаления данных
-//     внутри приложения, если в нём есть создание аккаунта.
-//     Ссылка здесь не обязательна, но на неё ссылается политика.
+//     с июля 2023 это обязательное поле, и ссылки на политику
+//     там недостаточно — нужен отдельный публичный адрес.
 //
 // URL страницы: /old-school-repbook-delete-account
 //
 // ------------------------------------------------------------
-// ПОЧЕМУ СТРАНИЦА НАЗЫВАЕТСЯ «DELETING YOUR DATA», А НЕ
-// «DELETE YOUR ACCOUNT»
+// ПОЧЕМУ ЗАГОЛОВОК «DELETING YOUR DATA», А НЕ «DELETE ACCOUNT»
 // ------------------------------------------------------------
-// Заголовок «Delete your account» в приложении без аккаунтов
-// вызывает у ревьюера ровно один вопрос: «а где тогда аккаунт?»
-// Требование Google сформулировано как account *and/or* data
-// deletion, поэтому страница честно описывает то, что есть:
-// данные на устройстве и обезличенную телеметрию на стороне
-// Firebase.
+// Аккаунт в приложении НЕОБЯЗАТЕЛЬНЫЙ: большинство пользователей
+// им не пользуется, и для них удалять нужно не аккаунт, а данные
+// на устройстве. Требование Google сформулировано как account
+// *and/or* data deletion, поэтому страница покрывает оба случая —
+// сначала аккаунт с облачной копией, затем локальные данные.
 //
-// ЕСЛИ В ПРИЛОЖЕНИИ ВСЁ-ТАКИ ЕСТЬ ВХОД (см. допущения в
-// old-school-repbook-privacy/page.tsx) — эту страницу нужно
-// переписать: добавить раздел про удаление самого аккаунта и
-// срок, за который удаляется серверная копия истории.
-//
-// ОТДЕЛЬНО ПРОВЕРЬ ПУТЬ В ИНТЕРФЕЙСЕ. Ниже написано «Profile →
-// Reset progress»: это предположение, а не факт из кода. Такую
-// инструкцию ревьюер Google выполняет буквально, и если пункта с
-// таким названием в приложении нет, страница не выполняет своего
-// назначения. Приведи формулировку к фактическим подписям в UI.
+// Подписи пунктов меню сверены со словарём приложения
+// (Apps/workOut/src/i18n/locales/en.ts, ключи settings.* и
+// account.*). Прошлая версия страницы утверждала, что аккаунтов
+// нет вовсе, и отправляла пользователя в несуществующий пункт
+// «Profile → Reset progress».
 // ------------------------------------------------------------
 
 import type { ReactNode } from 'react';
@@ -44,7 +38,7 @@ import styles from '../styles/Legal.module.css';
 
 export const metadata = {
   title: 'Old School Repbook — Deleting your data',
-  description: 'How to delete your data from the Old School Repbook application.',
+  description: 'How to delete your account and data from the Old School Repbook application.',
 };
 
 const LAST_UPDATED = '26 November 2026';
@@ -65,73 +59,94 @@ export default function OldSchoolRepbookDeleteAccount() {
       <p className={styles.meta}>Last updated: {LAST_UPDATED}</p>
 
       <p className={styles.text}>
-        {APP_NAME} has no accounts and no sign-in, so there is no account to close. Your training
-        log lives on your device, and you can erase it yourself at any time. This page explains how,
-        and what to do about the small amount of technical data that reaches us.
+        {APP_NAME} keeps your training diary on your own device, and an account is optional — it
+        exists only to back the diary up and move it to another phone. So there are two separate
+        things you may want to delete, and both are in your hands.
       </p>
 
-      {/* Вариант 1 — выборочно, из приложения */}
-      <Section title="Clearing your training log in the app">
+      {/* Аккаунт идёт первым: это то, ради чего Apple и Google
+          требуют страницу, и то, что человек не может удалить сам
+          без явного пункта в интерфейсе. */}
+      <Section title="Deleting your account and the cloud copy">
         <p className={styles.text}>
-          Open <strong>Profile</strong>, choose <strong>Reset progress</strong>, and confirm. This
-          erases your baseline test, every recorded set and your streak, and returns the app to the
-          state it was in on first launch.
+          If you created an account, open <strong>Settings</strong>, find the{' '}
+          <strong>Account</strong> section, and choose <strong>Delete account</strong>. You will be
+          asked for your password to confirm.
         </p>
         <p className={styles.text}>
-          This cannot be undone, and we hold no backup — once it is cleared, the log is gone.
-        </p>
-      </Section>
-
-      {/* Вариант 2 — всё целиком */}
-      <Section title="Deleting everything at once">
-        <p className={styles.text}>
-          Deleting the app from your device removes its entire local storage along with it: the
-          training log, your settings, and anything else the app had written. On both iOS and
-          Android this happens as part of the normal uninstall — there is no leftover copy in your
-          iCloud or Google account, because the app never writes your log to either.
+          This permanently deletes the cloud copy of your diary and the authentication record that
+          held your email address. It cannot be undone, and we keep no separate backup of our own —
+          once deleted, there is nothing left on our side to restore or hand over.
         </p>
       </Section>
 
-      {/* Серверная часть — то, ради чего Google и требует страницу */}
+      {/* Локальные данные — случай большинства пользователей */}
+      <Section title="Deleting the data on your device">
+        <p className={styles.text}>
+          Individual records — a workout, a template, a weight entry — can be deleted in the app
+          wherever they are shown.
+        </p>
+        <p className={styles.text}>
+          To remove everything at once, either <strong>sign out</strong> (which clears the diary from
+          this device) or delete the app. Uninstalling removes its entire local storage along with
+          it: the diary, your profile and your settings. There is no leftover copy in your iCloud or
+          Google account, because the app never writes your diary to either.
+        </p>
+        <p className={styles.text}>
+          One thing worth stating plainly: <strong>deleting the app does not delete an account</strong>.
+          If you created one, its cloud copy stays until you use <strong>Delete account</strong>{' '}
+          above.
+        </p>
+      </Section>
+
+      {/* Что именно у нас есть — Google прямо просит это раскрыть */}
       <Section title="Data held on our side">
         <p className={styles.text}>
-          Two kinds of technical data reach us through Firebase, as described in the{' '}
-          <strong>Privacy policy</strong>: crash reports and aggregate usage statistics. Neither
-          contains your training log and neither is linked to your identity, because the app never
-          asks for anything that identifies you.
+          Only what belongs to an account: your email address, an authentication record, and a copy
+          of the diary you chose to back up. All three are deleted together by{' '}
+          <strong>Delete account</strong>.
         </p>
         <p className={styles.text}>
-          Both expire on their own — crash reports after 90 days, aggregate statistics after 14
-          months. If you want them removed sooner, write to{' '}
+          There is nothing else. The app has no analytics, no crash reporting and no advertising
+          SDKs, so we hold no usage statistics, no crash reports and no advertising identifier — and
+          if you never created an account, we hold nothing about you at all.
+        </p>
+      </Section>
+
+      {/* Запасной путь: Apple и Google требуют, чтобы удаление было
+          возможно, даже когда в приложение не попасть. */}
+      <Section title="If you cannot use the app">
+        <p className={styles.text}>
+          Lost the device, forgotten the password, or the app will not open? Write to{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} className={styles.link}>
             {CONTACT_EMAIL}
           </a>{' '}
-          from any address and say that you are asking for deletion of {APP_NAME} data. We will
-          action it within {RESPONSE_WINDOW} and reply to confirm.
+          from the address the account is registered to and say that you are asking for deletion of
+          your {APP_NAME} account. We will action it within {RESPONSE_WINDOW} and reply to confirm.
         </p>
         <p className={styles.text}>
-          One practical caveat, stated plainly: since this data carries no identifier of yours, we
-          may need you to tell us your device model and roughly when you used the app in order to
-          locate it. If it cannot be located, we will say so rather than claim to have deleted
-          something we could not find.
+          We ask you to write from the registered address because it is the only thing that ties a
+          request to an account — we have no other way to tell whose data it is.
         </p>
       </Section>
 
-      {/* Сводная таблица «что удаляется / что остаётся» —
-          Google прямо просит разделять эти два случая. */}
+      {/* Сводка «что удаляется / что не хранится вовсе» —
+          Google прямо просит разделять эти случаи. */}
       <Section title="Summary">
         <ul className={styles.list}>
           <li className={styles.listItem}>
-            <strong>Deleted immediately, by you:</strong> baseline test, completed sets, rep counts,
-            session dates, streak, bodyweight figure, app settings.
+            <strong>Deleted by you, in the app:</strong> your account, your email address and the
+            cloud copy of your diary (Settings &rarr; Account &rarr; Delete account); the diary on
+            this device (sign out, or delete the app).
           </li>
           <li className={styles.listItem}>
-            <strong>Deleted on request, by us:</strong> crash reports (otherwise 90 days), aggregate
-            usage statistics (otherwise 14 months).
+            <strong>Deleted on request, by us:</strong> the same account data, if you cannot reach
+            the app yourself — within {RESPONSE_WINDOW} of your email.
           </li>
           <li className={styles.listItem}>
-            <strong>Never held at all:</strong> your name, email address, location, photos, health
-            records, and raw sensor readings.
+            <strong>Never collected at all:</strong> usage statistics, crash reports, advertising
+            identifiers, your contacts, your location, your photos, and health data from Apple
+            Health or Google Fit.
           </li>
         </ul>
       </Section>

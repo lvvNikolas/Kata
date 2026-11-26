@@ -30,10 +30,13 @@ describe('статистика студии', () => {
     expect(CASE_STUDIES).toBe(projects.length);
   });
 
-  it('приложений не меньше, чем кейсов', () => {
+  it('приложений не меньше, чем выпущенных кейсов', () => {
     // Одна запись портфолио может стоять за несколькими
-    // приложениями, но никогда — меньше чем за одним.
-    expect(APPS_SHIPPED).toBeGreaterThanOrEqual(CASE_STUDIES);
+    // приложениями, но никогда — меньше чем за одним. Сравниваем
+    // с числом ВЫПУЩЕННЫХ кейсов: у проекта, который ещё не в
+    // магазине, кейс есть, а выпущенных приложений — ноль.
+    const released = projects.filter((project) => !project.unreleased).length;
+    expect(APPS_SHIPPED).toBeGreaterThanOrEqual(released);
   });
 
   it('учитывает записи-семейства по полю appCount', () => {
@@ -41,10 +44,22 @@ describe('статистика студии', () => {
     // кейс, но десять приложений. Без appCount статистика
     // занижала бы результат студии в разы.
     const expected = projects.reduce(
-      (total, project) => total + (project.appCount ?? 1),
+      (total, project) => total + (project.unreleased ? 0 : project.appCount ?? 1),
       0
     );
     expect(APPS_SHIPPED).toBe(expected);
+  });
+
+  it('не считает выпущенным приложение, которого ещё нет в магазине', () => {
+    // Кейс на /work может опережать публикацию приложения.
+    // Цифра «приложений выпущено» показывается на главной как
+    // результат студии, поэтому такой проект в неё не входит.
+    const unreleased = projects.filter((project) => project.unreleased);
+    const withUnreleasedCounted = projects.reduce(
+      (total, project) => total + (project.appCount ?? 1),
+      0
+    );
+    expect(APPS_SHIPPED).toBe(withUnreleasedCounted - unreleased.length);
   });
 
   it('год основания — самый ранний среди всех проектов', () => {
@@ -152,8 +167,9 @@ describe('целостность данных проектов', () => {
     }
   });
 
-  it('у проекта есть ссылка хотя бы в один магазин', () => {
+  it('у выпущенного проекта есть ссылка хотя бы в один магазин', () => {
     for (const project of projects) {
+      if (project.unreleased) continue;
       expect(
         Boolean(project.appStore || project.playStore),
         `${project.slug}: нет ни appStore, ни playStore`
@@ -161,11 +177,26 @@ describe('целостность данных проектов', () => {
     }
   });
 
-  it('ссылка на App Store есть у всех проектов с платформой ios', () => {
+  it('ссылка на App Store есть у всех выпущенных проектов с платформой ios', () => {
     for (const project of projects) {
+      if (project.unreleased) continue;
       if (project.platforms.includes('ios')) {
         expect(project.appStore, project.slug).toBeTruthy();
       }
+    }
+  });
+
+  it('у непубликованного проекта ссылок в магазины нет', () => {
+    // Обратная проверка к двум предыдущим: флаг unreleased должен
+    // сниматься ровно тогда, когда появляется настоящая ссылка.
+    // Без этого теста флаг переживёт публикацию, и приложение
+    // навсегда останется невыпущенным в статистике.
+    for (const project of projects) {
+      if (!project.unreleased) continue;
+      expect(
+        project.appStore ?? project.playStore,
+        `${project.slug}: помечен unreleased, но ссылка в магазин уже есть — сними флаг`
+      ).toBeUndefined();
     }
   });
 

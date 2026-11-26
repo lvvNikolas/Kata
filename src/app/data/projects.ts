@@ -66,6 +66,25 @@ export type Project = {
    * статистика в data/stats.ts занижала бы результат в разы.
    */
   appCount?: number;
+  /**
+   * Кейс опубликован, а приложение ещё нет.
+   *
+   * Нужно, потому что иначе модель заставляет лгать в одну из двух
+   * сторон: либо поставить ссылку в магазин, которой не существует
+   * (раньше здесь стояли ссылки на ПОИСК по магазину — они ведут
+   * не на приложение и выглядят как попытка сделать вид, что оно
+   * там есть), либо убрать ссылку и уронить проверку целостности
+   * данных.
+   *
+   * Такой проект не считается выпущенным: статистика студии
+   * (APPS_SHIPPED, разбивка по направлениям) его пропускает —
+   * см. data/stats.ts. Кейс при этом живёт на /work как обычно.
+   *
+   * Снимать флаг одновременно с появлением настоящей ссылки на
+   * приложение: тест требует, чтобы у непубликованного проекта
+   * ссылок в магазины не было, и наоборот.
+   */
+  unreleased?: true;
   appStore?: string;
   playStore?: string;
   /** Отдельная политика конфиденциальности, если у приложения своя. */
@@ -180,23 +199,28 @@ export const projects: Project[] = [
     name: 'Old School Repbook',
     category: 'Health & Fitness',
     description:
-      'Personalized push-up training with form guidance and performance analytics.',
+      'Offline-first training diary: sets, programs, progression and personal records.',
     gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)',
     accent: '#8b5cf6',
-    icon: '🏋️',
-    platforms: ['ios', 'android'],
-    appStore: 'https://apps.apple.com/us/search?term=old+school+repbook',
-    playStore: 'https://play.google.com/store/search?q=old+school+repbook&c=apps',
+    icon: '📓',
+    // Только iOS: Android-сборка в проекте настроена, но в Play
+    // Console приложение не подавалось, и заявлять платформу до
+    // публикации нельзя.
+    platforms: ['ios'],
+    // appStore / playStore намеренно отсутствуют: приложение ещё
+    // не опубликовано. Ссылку ставить, когда она станет ссылкой на
+    // приложение, а не на поиск по магазину.
+    unreleased: true,
     privacyPath: '/old-school-repbook-privacy',
-    year: '2022',
-    role: ['Product design', 'iOS', 'Android'],
+    year: '2026',
+    role: ['Product design', 'iOS'],
     overview:
-      'A progressive push-up trainer that starts from a self-assessed baseline and builds volume week by week.',
+      'A training diary that keeps every workout on the phone and works with no account and no connection.',
     challenge:
-      'Generic rep schemes either start too hard or plateau within days, because they ignore where the user actually is on day one.',
+      'A logging app has to survive the gym: one hand free, thirty seconds between sets, and a connection that may not be there at all. Anything that stalls mid-set gets abandoned.',
     solution:
-      'A short baseline test sets the starting volume, and every subsequent week is derived from measured performance rather than a fixed table. Counting runs hands-free so the phone can stay on the floor.',
-    stack: ['Flutter', 'Sensors API', 'Firebase'],
+      'Everything is written to a local database as it is typed, so closing the app mid-workout loses nothing. An account is optional and does exactly one job — moving the diary to another phone. History imports from Hevy and Strong CSV exports and leaves as JSON or CSV, so the data is never held hostage.',
+    stack: ['React Native (Expo)', 'SQLite', 'Firebase'],
     results: [],
   },
   {

@@ -19,9 +19,20 @@
 // именно наличие работающего канала связи. Ссылка mailto:
 // не зависит ни от JavaScript, ни от нашего сервера.
 //
-// ВНИМАНИЕ: ответы в разделе FAQ описывают поведение
-// приложения — проверь их по факту. Полный список допущений
-// лежит в old-school-repbook-privacy/page.tsx.
+// ------------------------------------------------------------
+// ПОДПИСИ В FAQ СВЕРЕНЫ С КОДОМ ПРИЛОЖЕНИЯ
+// ------------------------------------------------------------
+// Ответы ниже называют пункты меню ровно так, как они написаны в
+// интерфейсе: источник — словарь Apps/workOut/src/i18n/locales/en.ts
+// (ключи settings.* и account.*). Инструкцию на странице поддержки
+// ревьюер выполняет буквально, поэтому выдуманное название пункта
+// здесь хуже, чем отсутствие ответа. Меняется подпись в
+// приложении — меняется и здесь.
+//
+// Прошлая версия страницы описывала другое приложение: подсчёт
+// повторений по датчикам, baseline-тест, автоматическую отправку
+// крэшей. Ничего этого в приложении нет (см. комментарий в
+// old-school-repbook-privacy/page.tsx).
 // ------------------------------------------------------------
 
 import type { ReactNode } from 'react';
@@ -52,24 +63,12 @@ const RESPONSE_TIME = 'within two business days';
  */
 const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
   {
-    question: 'The app is not counting my reps. What should I check?',
+    question: 'Does the app need an account or an internet connection?',
     answer: (
       <>
-        Counting uses the proximity and motion sensors, so the phone needs to be on the floor
-        directly under your chest, face up, with nothing covering the top edge of the screen — that
-        is where the proximity sensor sits. A thick case can also block it. If it still does not
-        register, switch to manual counting in the set screen and write to us with your device
-        model.
-      </>
-    ),
-  },
-  {
-    question: 'Can I redo the baseline test?',
-    answer: (
-      <>
-        Yes. The baseline sets your starting volume, and every following week is derived from what
-        you actually performed, so retaking it after a break is the right move rather than a reset
-        of your progress.
+        Neither. The diary is stored on your device and the app works fully offline. An account is
+        optional and does exactly one thing: it backs the diary up so you can move it to another
+        phone.
       </>
     ),
   },
@@ -77,9 +76,40 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     question: 'I changed phones. Does my training log move across?',
     answer: (
       <>
-        No. The log is stored on the device and is never uploaded, which is why we hold no copy of
-        it — see the <strong>Privacy policy</strong>. On a new phone the app starts from a fresh
-        baseline test.
+        With an account, yes — sign in on the new phone and your diary is restored from the cloud
+        copy. Without an account the log stays on the old device, so move it yourself before
+        switching: <strong>Settings &rarr; Export data (JSON)</strong> on the old phone, then{' '}
+        <strong>Settings &rarr; Import data (JSON)</strong> on the new one.
+      </>
+    ),
+  },
+  {
+    question: 'I am coming from another app. Can I bring my history?',
+    answer: (
+      <>
+        Yes, from Hevy and Strong. Export your history there as CSV, then use{' '}
+        <strong>Settings &rarr; Import CSV (Hevy &middot; Strong)</strong>. Imported workouts are
+        added to what you already have rather than replacing it.
+      </>
+    ),
+  },
+  {
+    question: 'Can I switch between kilograms and pounds?',
+    answer: (
+      <>
+        At any time, in <strong>Settings &rarr; Units</strong>. Weights are stored in one unit
+        internally and converted for display, so switching back and forth never alters your
+        recorded history.
+      </>
+    ),
+  },
+  {
+    question: 'Does the rest timer keep running with the screen off?',
+    answer: (
+      <>
+        Yes. The timer counts real elapsed time rather than ticking only while the app is open, so
+        locking the phone between sets does not pause it. You get a notification when the rest is
+        over.
       </>
     ),
   },
@@ -87,18 +117,9 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     question: 'How do I delete my data?',
     answer: (
       <>
-        Clearing your history inside the app, or deleting the app, removes everything stored on your
-        device. The <strong>Deleting your data</strong> page below sets out the exact steps and what
-        to do about crash reports held on our side.
-      </>
-    ),
-  },
-  {
-    question: 'Does the app need an account or an internet connection?',
-    answer: (
-      <>
-        Neither. There is no sign-in, and training works fully offline. A connection is only used to
-        send crash reports when the app has crashed.
+        Individual records can be deleted in the app. To remove your account together with the
+        cloud copy of your diary, use <strong>Settings &rarr; Account &rarr; Delete account</strong>.
+        The <strong>Deleting your data</strong> page below sets out every option in full.
       </>
     ),
   },
@@ -112,9 +133,9 @@ export default function OldSchoolRepbookSupport() {
       <p className={styles.meta}>Last updated: {LAST_UPDATED}</p>
 
       <p className={styles.text}>
-        {APP_NAME} is developed and maintained by {DEVELOPER_NAME}. If something is not working, or
-        the app is doing something you did not expect, write to us — a real person reads every
-        message.
+        {APP_NAME} is a workout diary developed and maintained by {DEVELOPER_NAME}. If something is
+        not working, or the app is doing something you did not expect, write to us — a real person
+        reads every message.
       </p>
 
       {/* Контакт идёт первым: это то, зачем на страницу приходят. */}
@@ -128,8 +149,8 @@ export default function OldSchoolRepbookSupport() {
         <p className={styles.text}>
           We reply {RESPONSE_TIME}. To save a round trip, please include your{' '}
           <strong>device model</strong>, your <strong>OS version</strong>, the{' '}
-          <strong>app version</strong> (shown at the bottom of the Profile screen), and what you did
-          just before the problem appeared.
+          <strong>app version</strong> (Settings &rarr; Version), and what you did just before the
+          problem appeared.
         </p>
       </Section>
 
@@ -148,9 +169,14 @@ export default function OldSchoolRepbookSupport() {
 
       <Section title="Reporting a bug">
         <p className={styles.text}>
-          Crash reports reach us automatically, but they say nothing about what you were trying to
-          do. If the app crashed, a one-line message describing the moment is worth more than the
-          report itself.
+          Nothing is sent to us automatically — the app has no crash reporting or analytics. It does
+          keep a short technical log of its own failures on your device, and{' '}
+          <strong>Settings &rarr; Report a problem</strong> opens an email with that log attached so
+          you can send it to us if you want to.
+        </p>
+        <p className={styles.text}>
+          The log holds error messages and stack traces only, never your workouts. A one-line
+          description of what you were doing when it happened is worth more than the log itself.
         </p>
       </Section>
 
