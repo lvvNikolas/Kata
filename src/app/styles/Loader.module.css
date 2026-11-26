@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   background: var(--bg);
-  z-index: 10000;
+  z-index: var(--z-loader);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,7 +30,7 @@
 }
 
 .dot {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 /* Progress track */

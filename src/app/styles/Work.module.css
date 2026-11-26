@@ -24,7 +24,7 @@
   gap: 8px;
   margin-bottom: 24px;
   color: var(--text-faint);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .breadcrumbs a {
@@ -39,7 +39,7 @@
 
 .title {
   margin: 0 0 12px;
-  font-size: clamp(34px, 6vw, 52px);
+  font-size: var(--text-4xl);
   font-weight: 800;
   letter-spacing: -1.5px;
 }
@@ -54,7 +54,7 @@
 .subtitle {
   margin: 0;
   color: var(--text-dim);
-  font-size: 17px;
+  font-size: var(--text-lg);
 }
 
 /* ---------------- Список проектов ---------------- */
@@ -113,14 +113,14 @@
 }
 
 .rowName {
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--text-strong);
 }
 
 .rowYear {
   color: var(--text-faint);
-  font-size: 13px;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 
@@ -139,10 +139,10 @@
 
 .rowCategory {
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ov-05);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
 }
 
@@ -175,7 +175,7 @@
 .cta {
   display: inline-block;
   padding: 15px 34px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(135deg, var(--brand), var(--accent));
   color: var(--on-brand);
   font-size: 15px;

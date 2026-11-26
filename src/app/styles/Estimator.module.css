@@ -16,8 +16,8 @@
 
 .kicker {
   margin: 0 0 6px;
-  color: var(--brand);
-  font-size: 11px;
+  color: var(--brand-text);
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -42,7 +42,7 @@
 .progressDot {
   height: 3px;
   flex: 1;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ov-08);
   transition: background 0.3s ease;
 }
@@ -51,12 +51,32 @@
   background: linear-gradient(90deg, var(--brand), var(--accent));
 }
 
-/* Фиксированная минимальная высота: без неё панель прыгает
-   при переходе между шагами с разным числом вариантов. */
+/* ------------------------------------------------------------
+   Тело шага — фиксированной высоты
+   ------------------------------------------------------------
+   Шаги мастера разного размера: «Which platforms?» — три
+   короткие кнопки, «What are you building?» — три карточки с
+   описанием. Стояло min-height: 188px, то есть под НИЗКИЙ шаг,
+   и кнопка «Next» прыгала на 51 пиксель вверх-вниз при каждом
+   переходе (замерено в браузере, не на глаз).
+
+   Это хуже, чем выглядит: человек нажимает «Next», кнопка
+   уезжает из-под курсора, и следующий клик попадает мимо —
+   в ссылку «Download .txt» прямо под ней. То есть дефект не
+   косметический, он приводит к ошибочному действию.
+
+   240px — высота самого высокого шага плюс пиксель запаса.
+   ------------------------------------------------------------ */
 .stepBody {
-  min-height: 188px;
+  min-height: 240px;
   margin-bottom: 20px;
 }
+
+/* Мобильное значение задаётся ниже, в общем медиазапросе на
+   640px: там же лежат остальные мобильные правки калькулятора,
+   и держать для одного свойства отдельную точку останова
+   незачем — тем более что правило ниже по файлу всё равно
+   перебило бы эту. */
 
 /* ---------------- Варианты ---------------- */
 
@@ -89,7 +109,7 @@
 }
 
 .optionCard span {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -117,12 +137,12 @@
 
 .featureChip {
   padding: 9px 15px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--ov-08);
   background: var(--ov-03);
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
@@ -165,7 +185,7 @@
 
 .resultLabel {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -222,16 +242,22 @@
   gap: 10px;
   margin-top: 14px;
   color: var(--text-faint);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .linkBtn {
+  /* Высота цели: сама надпись занимает 17px, и попасть по ней
+     пальцем трудно. Padding не трогаем — увеличиваем только
+     зону нажатия, внешне кнопка остаётся текстовой ссылкой. */
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
   padding: 0;
   border: none;
   background: none;
   color: var(--text-dim);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -248,7 +274,9 @@
 .disclaimer {
   margin: 14px 0 0;
   color: var(--text-faint);
-  font-size: 12px;
+  /* 13px вместо 12: это полноценный абзац, а не подпись, и
+     на телефоне 12px для него уже за гранью читаемости. */
+  font-size: var(--text-sm);
   line-height: 1.6;
   text-align: center;
 }
@@ -258,7 +286,22 @@
     padding: 20px;
   }
 
+  /* ----------------------------------------------------------
+     Резерв высоты нужен и на мобильном
+     ----------------------------------------------------------
+     Здесь стояло min-height: 0 — резерв на узком экране
+     отключался полностью. Правило идёт ниже по файлу, поэтому
+     перебивало и базовые 240px, и мобильные 300px: кнопка
+     «Next» гуляла по вертикали на 95px (замерено в мобильном
+     профиле Playwright).
+
+     На телефоне это хуже, чем на десктопе: палец уже закрывает
+     половину кнопки, и промах по уехавшей цели почти неизбежен.
+
+     270px — самый высокий шаг при ширине 390px (262px) плюс
+     небольшой запас.
+     ---------------------------------------------------------- */
   .stepBody {
-    min-height: 0;
+    min-height: 270px;
   }
 }

@@ -12,6 +12,6 @@
     transparent 70%
   );
   pointer-events: none;
-  z-index: 9999;
+  z-index: var(--z-cursor-glow);
   will-change: transform;
 }

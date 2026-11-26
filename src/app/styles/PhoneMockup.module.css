@@ -1,0 +1,275 @@
+/* ============================================================
+   PhoneMockup.module.css — стилизованный экран приложения
+   ============================================================
+   Блок переехал из Header.module.css без изменений: макет
+   перестал быть деталью героя и теперь показывается ещё и на
+   страницах кейсов, поэтому стили живут рядом с компонентом.
+
+   Классы с префиксом p* — внутренности «экрана»: статусная
+   строка, шапка приложения, кольцо прогресса, показатели,
+   диаграмма и нижняя навигация.
+   ============================================================ */
+
+.phoneDevice {
+  position: relative;
+  z-index: 1;
+  width: 220px;
+  background: #0b0d1a;
+  border-radius: 40px;
+  border: 1.5px solid var(--ov-10);
+  box-shadow:
+    0 0 0 1px var(--ov-04),
+    0 50px 100px var(--shadow-lg),
+    inset 0 1px 0 var(--ov-06);
+  padding: 14px 10px 16px;
+  transform: perspective(1200px) rotateY(-10deg) rotateX(3deg);
+  animation: phoneFloat 5s ease-in-out infinite;
+}
+
+@keyframes phoneFloat {
+  0%, 100% { transform: perspective(1200px) rotateY(-10deg) rotateX(3deg) translateY(0px); }
+  50% { transform: perspective(1200px) rotateY(-10deg) rotateX(3deg) translateY(-14px); }
+}
+
+.phoneNotch {
+  width: 72px;
+  height: 20px;
+  background: #000;
+  border-radius: 0 0 14px 14px;
+  margin: 0 auto 6px;
+}
+
+/* ------------------------------------------------------------
+   Экран телефона — всегда тёмный, в обеих темах
+   ------------------------------------------------------------
+   Это имитация экрана приложения с тёмным интерфейсом, а не
+   часть страницы: корпус и подложка нарочно остаются тёмными
+   и в светлой теме — ровно как выглядел бы настоящий скриншот.
+
+   Но содержимое экрана брало цвета из общих токенов
+   (--text-strong, --text), и в светлой теме они становились
+   ТЁМНЫМИ на тёмном фоне: название проекта и показатели
+   почти сливались с подложкой.
+
+   Поэтому экран объявляет собственные цвета локальными
+   переменными и дальше пользуется только ими. Снаружи на них
+   смена темы не влияет — у «скриншота» своя палитра.
+   ------------------------------------------------------------ */
+.phoneScreen {
+  --screen-text: #f8fafc;
+  --screen-text-soft: #e2e8f0;
+  --screen-text-dim: rgba(255, 255, 255, 0.45);
+
+  background: #09091f;
+  border-radius: 28px;
+  overflow: hidden;
+  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Status bar */
+.pStatusBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.62);
+  padding: 0 2px;
+}
+
+.pStatusIcons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.pSignal {
+  font-size: 7px;
+  letter-spacing: -1px;
+}
+
+/* App header */
+.pAppHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pGreeting {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.pUsername {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--screen-text);
+  /* Сюда подставляются названия проектов («Legs Workout — 4 Week»),
+     которые заметно длиннее прежнего «Alex 👋».
+     Обрезаем, чтобы строка не ломала макет экрана телефона. */
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: white;
+}
+
+/* Progress card */
+.pProgressCard {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pProgressLabel {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.58);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 600;
+}
+
+.pRingWrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.pRingSvg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+
+.pRingBg {
+  fill: none;
+  stroke: var(--ov-06);
+  stroke-width: 6;
+}
+
+.pRingFill {
+  fill: none;
+  /* stroke задаётся в разметке: id градиента генерируется через
+     useId, чтобы два макета на одной странице не делили один
+     идентификатор. Прописать его здесь строкой уже нельзя. */
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 188;
+  stroke-dashoffset: 47;
+  animation: ringFill 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes ringFill {
+  from { stroke-dashoffset: 188; }
+  to { stroke-dashoffset: 47; }
+}
+
+.pRingPct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--screen-text);
+}
+
+/* Mini stats */
+.pMiniStats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ov-03);
+  border: 1px solid var(--ov-05);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.pMiniStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+
+.pDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--ov-07);
+}
+
+.pMiniVal {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--screen-text-soft);
+}
+
+.pMiniKey {
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.52);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Bar chart */
+.pBarChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 38px;
+  padding: 0 2px;
+}
+
+.pBar {
+  flex: 1;
+  height: var(--bh, 50%);
+  background: linear-gradient(to top, var(--brand), var(--accent));
+  border-radius: 3px 3px 0 0;
+  opacity: 0.75;
+  animation: barGrow 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes barGrow {
+  from { height: 0; opacity: 0; }
+  to { height: var(--bh, 50%); opacity: 0.75; }
+}
+
+/* Bottom nav */
+.pBottomNav {
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--ov-05);
+}
+
+.pNavItem {
+  font-size: 15px;
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pNavActive {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(99, 102, 241, 0.9));
+}

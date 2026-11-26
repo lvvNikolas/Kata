@@ -13,9 +13,19 @@
 # testing
 /coverage
 
+# playwright: отчёты, трассы и скриншоты падений — генерируются
+# при каждом прогоне и в репозитории не нужны
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
 # next.js
 /.next/
 /out/
+# .next где угодно: сборка, запущенная не из корня проекта,
+# создаёт каталог рядом с собой — корневого правила мало
+**/.next/
 
 # production
 /build

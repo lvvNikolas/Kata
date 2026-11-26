@@ -16,8 +16,8 @@
 
 .label {
   display: inline-block;
-  color: var(--brand);
-  font-size: 12px;
+  color: var(--brand-text);
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -25,7 +25,7 @@
 }
 
 .title {
-  font-size: clamp(32px, 5vw, 52px);
+  font-size: var(--text-4xl);
   font-weight: 800;
   color: var(--text-strong);
   letter-spacing: -1.5px;
@@ -41,7 +41,7 @@
 }
 
 .subtitle {
-  font-size: 18px;
+  font-size: var(--text-lg);
   color: var(--text-dim);
   line-height: 1.6;
   margin: 0;
@@ -85,7 +85,7 @@
 .card:hover .arrow {
   opacity: 1;
   transform: none;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .iconWrap {
@@ -98,7 +98,7 @@
   align-items: center;
   justify-content: center;
   font-size: 17px;
-  color: var(--brand);
+  color: var(--brand-text);
   flex-shrink: 0;
   transition: all 0.3s ease;
 }
@@ -113,7 +113,7 @@
 }
 
 .cardLabel {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1.2px;
@@ -156,7 +156,7 @@
 
 .estimatorKicker {
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -180,7 +180,7 @@
 .optionLabel,
 .resultLabel {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 1.1px;
   text-transform: uppercase;
@@ -204,7 +204,7 @@
   color: var(--text-muted);
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   padding: 8px 10px;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -242,7 +242,7 @@
 
 .estimateResult strong {
   color: var(--text-strong);
-  font-size: 18px;
+  font-size: var(--text-lg);
   line-height: 1.2;
 }
 
@@ -300,7 +300,7 @@
 }
 
 .infoMsg {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--accent);
   background: rgba(14, 165, 233, 0.08);
   border: 1px solid rgba(34, 211, 238, 0.16);
@@ -317,7 +317,7 @@
 }
 
 .formLabel {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-muted);
   letter-spacing: 0.3px;
@@ -383,7 +383,7 @@
 
 .bookingKicker {
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -473,7 +473,7 @@
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .successTitle {
@@ -531,7 +531,7 @@
 }
 
 .errorMsg {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--danger);
   background: rgba(248, 113, 113, 0.08);
   border: 1px solid rgba(248, 113, 113, 0.2);

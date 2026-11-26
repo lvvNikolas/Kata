@@ -6,7 +6,7 @@
 }
 
 .container {
-  max-width: 1100px;
+  max-width: var(--container);
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -18,8 +18,8 @@
 
 .label {
   display: inline-block;
-  color: var(--brand);
-  font-size: 12px;
+  color: var(--brand-text);
+  font-size: var(--text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -27,7 +27,7 @@
 }
 
 .title {
-  font-size: clamp(36px, 5vw, 58px);
+  font-size: var(--text-4xl);
   font-weight: 800;
   color: var(--text-strong);
   letter-spacing: -1.5px;
@@ -43,7 +43,7 @@
 }
 
 .subtitle {
-  font-size: 18px;
+  font-size: var(--text-lg);
   color: var(--text-dim);
   max-width: 540px;
   margin: 0 auto;
@@ -128,7 +128,7 @@
 }
 
 .techName {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   color: var(--text-muted);
   letter-spacing: 0.3px;
