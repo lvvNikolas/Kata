@@ -49,7 +49,7 @@ export const metadata = {
 // LAST_UPDATED обязан совпадать с PRIVACY_POLICY_UPDATED в
 // privacyPolicy.ts: разные даты у одного документа выглядят как
 // два разных документа.
-const LAST_UPDATED = '27 November 2026';
+const LAST_UPDATED = '2 December 2026';
 const CONTACT_EMAIL = OLD_SCHOOL_REPBOOK_CONTACT_EMAIL;
 const APP_NAME = 'Old School Repbook';
 const DEVELOPER_NAME = COMPANY_NAME;
@@ -123,7 +123,7 @@ export default function OldSchoolRepbookPrivacy() {
         </p>
       </Section>
 
-      {/* 3. Обработчики данных. Их ровно два, и оба обязаны быть названы:
+      {/* 3. Обработчики данных. Их ровно три, и каждый обязан быть назван:
           анкета App Privacy перечисляет сторонние стороны, и расхождение с
           политикой Apple замечает. */}
       <Section title="Who processes the data">
@@ -141,28 +141,48 @@ export default function OldSchoolRepbookPrivacy() {
           password. Your payment details are handled by Apple and are never visible to us or to
           RevenueCat.
         </p>
+        <p className={styles.text}>
+          In the free mode the app shows advertising supplied by Google AdMob (Google LLC), acting
+          as our data processor. To select and measure ads AdMob receives technical data from your
+          device: approximate location derived from your IP address, device model and operating
+          system version, and an advertising identifier. It never receives your workouts, your body
+          measurements, your email address or your password — the app does not pass them to it, and
+          has no way to.
+        </p>
+        <p className={styles.text}>
+          Before any personalised advertising iOS asks for your permission (App Tracking
+          Transparency). If you decline — or never answer — the app requests non-personalised
+          advertising instead: ads chosen without an advertising identifier and without a profile of
+          you. Nothing else changes, and every feature keeps working.
+        </p>
+        <p className={styles.text}>
+          Buying the app removes advertising entirely. After the purchase the advertising SDK is not
+          initialised at all, so no data goes to AdMob from that moment on.
+        </p>
       </Section>
 
       {/* 4. Явный список того, чего НЕ делаем — требование App Store */}
       <Section title="What we do not do">
         <ul className={styles.list}>
           <li className={styles.listItem}>
-            We do not use analytics, advertising, tracking or attribution SDKs. The only third-party
-            SDK in the app is the one that manages purchases, described above.
+            We do not use analytics or attribution SDKs. The only third-party SDKs in the app are
+            the one that manages purchases and, in the free mode, the one that serves advertising —
+            both described above.
           </li>
           <li className={styles.listItem}>
-            We do not profile you and do not build advertising audiences.
+            We do not build advertising audiences from your workouts and never send your training
+            data to the advertising network.
           </li>
           <li className={styles.listItem}>
-            We do not sell, rent or share your data with third parties.
+            We do not sell or rent your data.
           </li>
           <li className={styles.listItem}>
-            We do not collect your contacts, location, photos, microphone or health data from Apple
-            Health or Google Fit.
+            We do not collect your contacts, photos, microphone or health data from Apple Health or
+            Google Fit.
           </li>
           <li className={styles.listItem}>
-            The app does not use the Advertising Identifier (IDFA) and does not ask to track you
-            across apps.
+            We do not use the Advertising Identifier without your permission, and the app never asks
+            for it after the app has been purchased.
           </li>
         </ul>
       </Section>
