@@ -49,7 +49,7 @@ export const metadata = {
 // LAST_UPDATED обязан совпадать с PRIVACY_POLICY_UPDATED в
 // privacyPolicy.ts: разные даты у одного документа выглядят как
 // два разных документа.
-const LAST_UPDATED = '2 December 2026';
+const LAST_UPDATED = '4 December 2026';
 const CONTACT_EMAIL = OLD_SCHOOL_REPBOOK_CONTACT_EMAIL;
 const APP_NAME = 'Old School Repbook';
 const DEVELOPER_NAME = COMPANY_NAME;
@@ -85,8 +85,8 @@ export default function OldSchoolRepbookPrivacy() {
           level) together with app settings.
         </p>
         <p className={styles.text}>
-          The app works fully offline. Without an account none of this data leaves your device, and
-          we cannot see it.
+          The app works fully offline. Without cloud backup (described below) none of this data
+          leaves your device, and we cannot see it.
         </p>
         <p className={styles.text}>
           The app also keeps a short technical log of its own failures on the device — error messages
@@ -101,7 +101,9 @@ export default function OldSchoolRepbookPrivacy() {
       <Section title="Data stored in your account (optional)">
         <p className={styles.text}>
           Creating an account is optional and exists for one purpose: backing your diary up and
-          moving it to another device. If you create one, we store:
+          moving it to another device. Cloud backup is part of the one-time purchase: until you buy
+          the app, an account holds only your email address, and nothing from your diary leaves the
+          device. If you create one, we store:
         </p>
         <ul className={styles.list}>
           <li className={styles.listItem}>
@@ -109,8 +111,8 @@ export default function OldSchoolRepbookPrivacy() {
             Authentication;
           </li>
           <li className={styles.listItem}>
-            a <strong>copy of the data listed above</strong>, stored in Firebase Cloud Firestore
-            under an identifier unique to your account.
+            after the purchase, a <strong>copy of the data listed above</strong>, stored in Firebase
+            Cloud Firestore under an identifier unique to your account.
           </li>
         </ul>
         <p className={styles.text}>
@@ -156,8 +158,9 @@ export default function OldSchoolRepbookPrivacy() {
           you. Nothing else changes, and every feature keeps working.
         </p>
         <p className={styles.text}>
-          Buying the app removes advertising entirely. After the purchase the advertising SDK is not
-          initialised at all, so no data goes to AdMob from that moment on.
+          Buying the app removes advertising entirely: from that moment the app makes no more ad
+          requests, and from the next launch the advertising SDK is not started at all, so no data
+          goes to AdMob.
         </p>
       </Section>
 
@@ -165,9 +168,9 @@ export default function OldSchoolRepbookPrivacy() {
       <Section title="What we do not do">
         <ul className={styles.list}>
           <li className={styles.listItem}>
-            We do not use analytics or attribution SDKs. The only third-party SDKs in the app are
-            the one that manages purchases and, in the free mode, the one that serves advertising —
-            both described above.
+            We do not use analytics or attribution SDKs. Apart from Firebase (accounts and cloud
+            backup), the only third-party SDKs in the app are the one that manages purchases and, in
+            the free mode, the one that serves advertising — all described above.
           </li>
           <li className={styles.listItem}>
             We do not build advertising audiences from your workouts and never send your training

@@ -45,7 +45,7 @@ export const metadata = {
   description: 'Support and contact information for the Old School Repbook application.',
 };
 
-const LAST_UPDATED = '26 November 2026';
+const LAST_UPDATED = '4 December 2026';
 const CONTACT_EMAIL = OLD_SCHOOL_REPBOOK_CONTACT_EMAIL;
 const APP_NAME = 'Old School Repbook';
 const DEVELOPER_NAME = COMPANY_NAME;
@@ -67,8 +67,29 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         Neither. The diary is stored on your device and the app works fully offline. An account is
-        optional and does exactly one thing: it backs the diary up so you can move it to another
-        phone.
+        optional and does exactly one thing: with the one-time purchase, it backs the diary up so
+        you can move it to another phone.
+      </>
+    ),
+  },
+  {
+    question: 'What is free, and what does the purchase add?',
+    answer: (
+      <>
+        Logging workouts is free forever, with no limit: sets, reps, weight, the rest timer, the
+        plate calculator, your full history and export to JSON or CSV. The free version shows ads —
+        never while you log a workout. A single one-time purchase (not a subscription) removes the
+        ads and unlocks progress charts and records, body weight and measurements, programs and
+        unlimited templates, import from Hevy and Strong, cloud backup and share cards.
+      </>
+    ),
+  },
+  {
+    question: 'I bought the app before. How do I get it back on a new phone?',
+    answer: (
+      <>
+        Use <strong>Settings &rarr; Restore purchase</strong> while signed in to the same Apple
+        Account you bought with. The purchase is never charged twice.
       </>
     ),
   },
@@ -76,10 +97,11 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     question: 'I changed phones. Does my training log move across?',
     answer: (
       <>
-        With an account, yes — sign in on the new phone and your diary is restored from the cloud
-        copy. Without an account the log stays on the old device, so move it yourself before
-        switching: <strong>Settings &rarr; Export data (JSON)</strong> on the old phone, then{' '}
-        <strong>Settings &rarr; Import data (JSON)</strong> on the new one.
+        With the purchase and an account, yes — sign in on the new phone and your diary is restored
+        from the cloud copy. Otherwise the log stays on the old device. Export is always free:{' '}
+        <strong>Settings &rarr; Export data (JSON)</strong> on the old phone saves everything;
+        importing that file on the new phone (<strong>Settings &rarr; Import data (JSON)</strong>)
+        is part of the purchase.
       </>
     ),
   },
@@ -87,7 +109,8 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     question: 'I am coming from another app. Can I bring my history?',
     answer: (
       <>
-        Yes, from Hevy and Strong. Export your history there as CSV, then use{' '}
+        Yes, from Hevy and Strong, with the one-time purchase. Export your history there as CSV,
+        then use{' '}
         <strong>Settings &rarr; Import CSV (Hevy &middot; Strong)</strong>. Imported workouts are
         added to what you already have rather than replacing it.
       </>
