@@ -77,7 +77,8 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         Logging workouts is free forever, with no limit: sets, reps, weight, the rest timer, the
-        plate calculator, your full history and export to JSON or CSV. The free version shows ads —
+        plate calculator, your full history, export to JSON or CSV and restoring your own JSON
+        backup. The free version shows ads —
         never while you log a workout. A single one-time purchase (not a subscription) removes the
         ads and unlocks progress charts and records, body weight and measurements, programs and
         unlimited templates, import from Hevy and Strong, cloud backup and share cards.
@@ -98,10 +99,9 @@ const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         With the purchase and an account, yes — sign in on the new phone and your diary is restored
-        from the cloud copy. Otherwise the log stays on the old device. Export is always free:{' '}
-        <strong>Settings &rarr; Export data (JSON)</strong> on the old phone saves everything;
-        importing that file on the new phone (<strong>Settings &rarr; Import data (JSON)</strong>)
-        is part of the purchase.
+        from the cloud copy. Without it, move the diary yourself — this is free:{' '}
+        <strong>Settings &rarr; Export data (JSON)</strong> on the old phone, then{' '}
+        <strong>Settings &rarr; Import data (JSON)</strong> on the new one.
       </>
     ),
   },
